@@ -194,20 +194,24 @@ export default function HomePage() {
                 onDragOver={(e) => { if (t.completed === 0) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setOverId(t.id); } }}
                 onDrop={(e) => {
                   e.preventDefault();
-                  const sourceId = dragId;
+                  const raw = e.dataTransfer.getData('text/plain');
+                  if (!raw) return;
+                  const sourceId = Number(raw);
                   setDragId(null);
                   setOverId(null);
-                  if (sourceId == null || sourceId === t.id) return;
+                  if (sourceId === t.id) return;
                   const active = todos.filter((x) => x.completed === 0);
                   const done = todos.filter((x) => x.completed === 1);
-                  const sIdx = active.findIndex((x) => x.id === sourceId);
-                  const tIdx = active.findIndex((x) => x.id === t.id);
+                  let sIdx = active.findIndex((x) => x.id === sourceId);
+                  let tIdx = active.findIndex((x) => x.id === t.id);
                   if (sIdx < 0 || tIdx < 0) return;
                   const next = active.slice();
                   const [moved] = next.splice(sIdx, 1);
+                  // Adjust target index if source was removed from before target
+                  tIdx = sIdx < tIdx ? tIdx - 1 : tIdx;
                   next.splice(tIdx, 0, moved);
                   setTodos([...next, ...done]);
-                  reorderTodosApi(next.map((x) => x.id)).catch(() => refresh());
+                  reorderTodosApi(next.map((x) => x.id)).then(() => {}).catch(() => refresh());
                 }}
                 onDragEnd={() => { setDragId(null); setOverId(null); }}
                 className={`${isLeaving ? 'animate-pixel-slide-out' : ''} ${isNew ? 'animate-pixel-drop-bounce' : ''}`}
