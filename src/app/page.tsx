@@ -1,0 +1,253 @@
+'use client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { TodoInput } from '@/components/TodoInput';
+import { TodoItem } from '@/components/TodoItem';
+import { FilterBar, type Filter } from '@/components/FilterBar';
+import {
+  fetchTodos,
+  createTodoApi,
+  updateTodoApi,
+  deleteTodoApi,
+  reorderTodosApi,
+} from '@/lib/api';
+import type { Todo, Stats, Priority } from '@/lib/types';
+
+export default function HomePage() {
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [stats, setStats] = useState<Stats>({ total: 0, done: 0, pending: 0 });
+  const [filter, setFilter] = useState<Filter>('all');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<number | null>(null);
+  const [overId, setOverId] = useState<number | null>(null);
+  const [newIds, setNewIds] = useState<Set<number>>(new Set());
+  const [leavingIds, setLeavingIds] = useState<Set<number>>(new Set());
+  const [initialReveal, setInitialReveal] = useState(true);
+  const [filterKey, setFilterKey] = useState(0);
+
+  const refresh = useCallback(async () => {
+    try {
+      setError(null);
+      const { todos, stats } = await fetchTodos();
+      setTodos(todos);
+      setStats(stats);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'failed to load');
+    } finally {
+      setLoading(false);
+      setInitialReveal(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const handleAdd = useCallback(
+    async (input: { title: string; notes: string | null; priority: Priority; due_date: string | null }) => {
+      const before = await (await fetch('/api/todos', { cache: 'no-store' })).json() as { todos: Todo[] };
+      await createTodoApi(input);
+      const after = await fetchTodos();
+      const newOne = after.todos.find(t => !before.todos.some(b => b.id === t.id));
+      if (newOne) {
+        setNewIds(prev => new Set(prev).add(newOne.id));
+        setTimeout(() => {
+          setNewIds(prev => {
+            const next = new Set(prev);
+            next.delete(newOne.id);
+            return next;
+          });
+        }, 400);
+      }
+      setTodos(after.todos);
+      setStats(after.stats);
+    },
+    []
+  );
+
+  const handleToggle = useCallback(
+    async (id: number, completed: boolean) => {
+      setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: completed ? 1 : 0 } : t)));
+      try {
+        await updateTodoApi(id, { completed });
+        const { stats } = await fetchTodos();
+        setStats(stats);
+      } catch {
+        refresh();
+      }
+    },
+    [refresh]
+  );
+
+  const handleUpdate = useCallback(
+    async (id: number, patch: Partial<Todo>) => {
+      setTodos((prev) => prev.map((t) => (t.id === id ? ({ ...t, ...patch } as Todo) : t)));
+      try {
+        const { completed, ...rest } = patch;
+        await updateTodoApi(id, {
+          ...rest,
+          ...(completed !== undefined ? { completed: completed === 1 } : {}),
+        });
+      } catch {
+        refresh();
+      }
+    },
+    [refresh]
+  );
+
+  const handleDelete = useCallback(
+    async (id: number) => {
+      const target = todos.find(t => t.id === id);
+      if (!target) return;
+      // mark as leaving, wait for animation, then remove
+      setLeavingIds(prev => new Set(prev).add(id));
+      setTimeout(async () => {
+        setLeavingIds(prev => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+        const snapshot = todos;
+        setTodos((prev) => prev.filter((t) => t.id !== id));
+        setStats((s) => ({
+          ...s,
+          total: s.total - 1,
+          ...(target.completed ? { done: s.done - 1 } : { pending: s.pending - 1 }),
+        }));
+        try {
+          await deleteTodoApi(id);
+        } catch {
+          setTodos(snapshot);
+          refresh();
+        }
+      }, 200);
+    },
+    [todos, refresh]
+  );
+
+  // Drag reorder
+  const handleDragStart = useCallback((e: React.DragEvent, id: number) => {
+    setDragId(id);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(id));
+  }, []);
+  const handleDragOver = useCallback((e: React.DragEvent, id: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (id !== overId) setOverId(id);
+  }, [overId]);
+  const handleDrop = useCallback(
+    async (e: React.DragEvent, targetId: number) => {
+      e.preventDefault();
+      const sourceId = dragId;
+      setDragId(null);
+      setOverId(null);
+      if (sourceId == null || sourceId === targetId) return;
+      const active = todos.filter((t) => t.completed === 0);
+      const done = todos.filter((t) => t.completed === 1);
+      const sIdx = active.findIndex((t) => t.id === sourceId);
+      const tIdx = active.findIndex((t) => t.id === targetId);
+      if (sIdx < 0 || tIdx < 0) return;
+      const next = active.slice();
+      const [moved] = next.splice(sIdx, 1);
+      next.splice(tIdx, 0, moved);
+      setTodos([...next, ...done]);
+      try {
+        await reorderTodosApi(next.map((t) => t.id));
+      } catch {
+        refresh();
+      }
+    },
+    [dragId, todos, refresh]
+  );
+  const handleDragEnd = useCallback(() => {
+    setDragId(null);
+    setOverId(null);
+  }, []);
+
+  const visible = useMemo(() => {
+    if (filter === 'pending') return todos.filter((t) => t.completed === 0);
+    if (filter === 'done') return todos.filter((t) => t.completed === 1);
+    return todos;
+  }, [todos, filter]);
+
+  // When filter changes, animate the list again
+  function changeFilter(f: Filter) {
+    setFilter(f);
+    setFilterKey(k => k + 1);
+  }
+
+  return (
+    <main className="mx-auto max-w-xl px-3 sm:px-4 py-4 sm:py-6 animate-pixel-fade-in">
+      <header className="mb-3 sm:mb-4 flex items-center justify-between gap-3">
+        <h1 className="pixel-title text-[22px] sm:text-[26px] transition-transform hover:-translate-y-0.5 active:animate-pixel-press">
+          <span className="text-pixel-blue">simple</span> todo
+        </h1>
+        <div className="pixel-sm text-[11px] text-pixel-ink/40">pixel · pwa</div>
+      </header>
+
+      <div className="mb-3 sm:mb-4">
+        <TodoInput onAdd={handleAdd} />
+      </div>
+
+      <div className="mb-3 sm:mb-4">
+        <FilterBar filter={filter} onChange={changeFilter} stats={stats} />
+      </div>
+
+      {error && (
+        <div className="pixel-border-sm bg-pixel-red/20 px-3 py-2 mb-3">
+          <span className="pixel-title text-[10px]">ERR · {error}</span>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="space-y-2">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="pixel-border-sm bg-white p-3 animate-pixel-blink"
+              style={{ animationDelay: `${i * 120}ms` }}
+            >
+              <div className="h-4 w-1/2 bg-pixel-bg" />
+              <div className="h-3 w-1/3 bg-pixel-bg mt-2" />
+            </div>
+          ))}
+        </div>
+      ) : visible.length === 0 ? (
+        <div className="pixel-border bg-white/60 p-8 text-center animate-pixel-fade-in">
+          <p className="pixel-title text-[10px] text-pixel-ink/50">
+            {filter === 'done' ? 'nothing done yet' : filter === 'pending' ? 'all clear!' : 'no todos yet — add one above'}
+          </p>
+        </div>
+      ) : (
+        <ul key={filterKey} className="flex flex-col gap-2 sm:gap-3 animate-pixel-fade-in">
+          {visible.map((t) => {
+            const isNew = newIds.has(t.id);
+            const isLeaving = leavingIds.has(t.id);
+            const animClass = isLeaving
+              ? 'animate-pixel-slide-out'
+              : isNew
+              ? 'animate-pixel-drop-in'
+              : '';
+            return (
+              <li key={t.id} className={animClass}>
+                <TodoItem
+                  todo={t}
+                  onToggle={handleToggle}
+                  onUpdate={handleUpdate}
+                  onDelete={handleDelete}
+                  onDragStart={handleDragStart}
+                  onDragOver={handleDragOver}
+                  onDrop={handleDrop}
+                  onDragEnd={handleDragEnd}
+                  isDragging={dragId === t.id}
+                  isDragOver={overId === t.id && dragId !== t.id}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </main>
+  );
+}

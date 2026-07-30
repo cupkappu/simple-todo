@@ -1,0 +1,22 @@
+services:
+  todo:
+    build: .
+    image: simple-todo:latest
+    container_name: simple-todo
+    restart: unless-stopped
+    ports:
+      - "7777:3000"
+    environment:
+      DB_PATH: /app/data/todo.db
+      NODE_ENV: production
+    volumes:
+      - todo-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/todos').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  todo-data:

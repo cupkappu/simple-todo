@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Galmuri';
+  src: url('/fonts/Galmuri11.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Galmuri';
+  src: url('/fonts/Galmuri9.ttf') format('truetype');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Galmuri Mono';
+  src: url('/fonts/GalmuriMono7.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --grid: 24px;
+  --cell: 22px;        /* galmuri11 cell height */
+  --row: 1.55;         /* leading */
+}
+
+html, body {
+  background: #f4f1ff;
+  color: #1a1736;
+  font-family: 'Galmuri', ui-monospace, monospace;
+  font-size: 18px;
+  line-height: var(--row);
+  letter-spacing: 0;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-image:
+    linear-gradient(to right, rgba(91, 124, 255, 0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 124, 255, 0.10) 1px, transparent 1px);
+  background-size: var(--grid) var(--grid);
+  min-height: 100vh;
+}
+
+/* pixel font: never antialias */
+canvas, img, input, button, select, textarea { image-rendering: pixelated; }
+input, button, select, textarea { font-family: inherit; }
+
+.pixel-title { font-family: 'Galmuri', monospace; font-weight: 400; letter-spacing: 0.5px; }
+.pixel-sm    { font-family: 'Galmuri', monospace; font-weight: 300; }
+.pixel-mono  { font-family: 'Galmuri Mono', monospace; }
+
+.pixel-border {
+  border: 3px solid #1a1736;
+  box-shadow: 4px 4px 0 0 #1a1736;
+  background: #fff;
+}
+.pixel-border-sm {
+  border: 2px solid #1a1736;
+  box-shadow: 3px 3px 0 0 #1a1736;
+  background: #fff;
+}
+.pixel-btn {
+  border: 3px solid #1a1736;
+  box-shadow: 4px 4px 0 0 #1a1736;
+  background: #fff;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+  font-family: 'Galmuri', monospace;
+  user-select: none;
+}
+.pixel-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 #1a1736; }
+.pixel-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 0 #1a1736; }
+.pixel-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 0 #1a1736; }
+
+.pixel-input {
+  border: 3px solid #1a1736;
+  background: #fff;
+  box-shadow: 4px 4px 0 0 #1a1736;
+  padding: 10px 12px;
+  font-family: 'Galmuri', monospace;
+  font-size: 18px;
+  line-height: var(--row);
+  outline: none;
+  color: #1a1736;
+}
+.pixel-input:focus { box-shadow: 4px 4px 0 0 #5b7cff; }
+.pixel-input::placeholder { color: #b1aacc; }
+
+/* native date input visual override — strip chrome */
+input[type="date"] {
+  font-family: 'Galmuri Mono', monospace;
+  font-size: 16px;
+  color: #1a1736;
+  background: #fff;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 9.5rem;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(15%) sepia(35%) saturate(900%) hue-rotate(220deg) brightness(85%) contrast(95%);
+  cursor: pointer;
+  opacity: 0.85;
+}
+input[type="date"]::-webkit-datetime-edit { color: #1a1736; }
+input[type="date"]::-webkit-datetime-edit-fields-wrapper { color: #1a1736; }
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: #f4f1ff; }
+*::-webkit-scrollbar-thumb { background: #5b7cff; border: 2px solid #1a1736; }
