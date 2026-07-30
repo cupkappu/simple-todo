@@ -81,14 +81,21 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
             );
           })}
         </div>
-        <button
-          type="button"
-          onClick={() => dateRef.current?.showPicker?.()}
-          className={`flex items-center gap-2 px-3 py-2 text-[12px] border-l-[3px] border-pixel-ink hover:bg-pixel-bg ${due ? 'bg-pixel-yellow/30' : 'text-pixel-ink/60'}`}
-        >
-          <img src="/icon-calendar.svg" width={16} height={16} alt="" className="shrink-0" />
-          <span className="pixel-mono">{due || 'date'}</span>
-        </button>
+        <div className="relative flex items-stretch border-l-[3px] border-pixel-ink">
+          <div className="flex items-center gap-2 px-3 py-2 text-[12px] pointer-events-none">
+            <img src="/icon-calendar.svg" width={16} height={16} alt="" className="shrink-0" />
+            <span className="pixel-mono">{due || 'date'}</span>
+          </div>
+          <input
+            ref={dateRef}
+            type="date"
+            value={due}
+            onChange={(e) => setDue(e.target.value)}
+            className="absolute inset-0 opacity-0 cursor-pointer"
+            style={{ minHeight: '44px' }}
+            tabIndex={0}
+          />
+        </div>
         {due && (
           <button
             type="button"
@@ -99,15 +106,6 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
             ×
           </button>
         )}
-        <input
-          ref={dateRef}
-          type="date"
-          value={due}
-          onChange={(e) => setDue(e.target.value)}
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden
-        />
 
         <button
           type="button"

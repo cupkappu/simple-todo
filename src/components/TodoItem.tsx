@@ -168,14 +168,21 @@ export function TodoItem({
                 );
               })}
             </div>
-            <button
-              type="button"
-              onClick={() => editDateRef.current?.showPicker?.()}
-              className={`flex items-center gap-2 px-3 py-2 text-[12px] border-r-[2px] border-pixel-ink/20 hover:bg-pixel-bg ${draft.due_date ? 'bg-pixel-yellow/30' : 'text-pixel-ink/60'}`}
-            >
-              <img src="/icon-calendar.svg" width={16} height={16} alt="" className="shrink-0" />
-              <span className="pixel-mono">{draft.due_date || 'date'}</span>
-            </button>
+            <div className="relative flex items-stretch border-r-[2px] border-pixel-ink/20">
+              <div className="flex items-center gap-2 px-3 py-2 text-[12px] pointer-events-none">
+                <img src="/icon-calendar.svg" width={16} height={16} alt="" className="shrink-0" />
+                <span className="pixel-mono">{draft.due_date || 'date'}</span>
+              </div>
+              <input
+                ref={editDateRef}
+                type="date"
+                value={draft.due_date}
+                onChange={(e) => setDraft((d) => ({ ...d, due_date: e.target.value }))}
+                className="absolute inset-0 opacity-0 cursor-pointer"
+                style={{ minHeight: '44px' }}
+                tabIndex={0}
+              />
+            </div>
             {draft.due_date && (
               <button
                 type="button"
@@ -186,15 +193,6 @@ export function TodoItem({
                 ×
               </button>
             )}
-            <input
-              ref={editDateRef}
-              type="date"
-              value={draft.due_date}
-              onChange={(e) => setDraft((d) => ({ ...d, due_date: e.target.value }))}
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden
-            />
             <div className="flex-1" />
             <button
               type="button"
