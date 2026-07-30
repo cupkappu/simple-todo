@@ -2,17 +2,12 @@
 import { useRef, useState, type FormEvent } from 'react';
 import type { Priority } from '@/lib/types';
 
-const PRIORITIES: { value: Priority; color: string; bg: string }[] = [
-  { value: 'low',    color: 'bg-pixel-green',  bg: 'bg-pixel-green/20'  },
-  { value: 'medium', color: 'bg-pixel-yellow', bg: 'bg-pixel-yellow/20' },
-  { value: 'high',   color: 'bg-pixel-red',    bg: 'bg-pixel-red/20'    },
+const PRIORITIES: { value: Priority; color: string }[] = [
+  { value: 'low',    color: 'bg-pixel-green'  },
+  { value: 'medium', color: 'bg-pixel-yellow' },
+  { value: 'high',   color: 'bg-pixel-red'    },
 ];
 
-function formatDateChip(iso: string): string {
-  if (!iso) return '';
-  const [y, m, d] = iso.split('-');
-  return `${y}/${m}/${d}`;
-}
 
 export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: string | null; priority: Priority; due_date: string | null }) => Promise<void> }) {
   const [title, setTitle] = useState('');
@@ -21,13 +16,20 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
   const [priority, setPriority] = useState<Priority>('medium');
   const [due, setDue] = useState('');
   const [busy, setBusy] = useState(false);
+  const [flashing, setFlashing] = useState(false);
+  const [submitBounce, setSubmitBounce] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     const t = title.trim();
+    if (!t || busy) return;
     setBusy(true);
+    setSubmitBounce(true);
+    setFlashing(true);
+    setTimeout(() => setSubmitBounce(false), 220);
+    setTimeout(() => setFlashing(false), 320);
     try {
       await onAdd({ title: t, notes: notes.trim() || null, priority, due_date: due || null });
       setTitle('');
@@ -43,7 +45,6 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
 
   return (
     <form onSubmit={submit} className="pixel-border bg-white">
-      {/* primary row: title + add */}
       <div className="flex items-stretch">
         <input
           ref={titleRef}
@@ -51,23 +52,19 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="what needs doing?"
-          className="flex-1 min-w-0 px-3 py-3 outline-none text-[18px] bg-transparent"
+          className={`flex-1 min-w-0 px-3 py-3 outline-none text-[18px] bg-transparent ${flashing ? 'animate-pixel-input-flash' : ''}`}
         />
         <button
           type="submit"
           disabled={busy || !title.trim()}
           aria-label="add todo"
-          className="pixel-btn !border-0 !border-l-[3px] !border-pixel-ink !shadow-none !rounded-none !bg-pixel-blue hover:!bg-pixel-blue-deep text-white px-5 sm:px-6 disabled:!bg-pixel-mute/40 disabled:opacity-100"
-
+          className={`pixel-btn !border-0 !border-l-[3px] !border-pixel-ink !shadow-none !rounded-none !bg-pixel-blue hover:!bg-pixel-blue-deep text-white px-5 sm:px-7 disabled:!bg-pixel-mute/40 disabled:opacity-100 ${submitBounce ? 'animate-pixel-submit' : ''}`}
         >
-          <span className="text-[22px] leading-none font-bold">{busy ? '·' : '+'}</span>
+          <span className="text-[22px] leading-none font-bold inline-block">+</span>
         </button>
-
       </div>
 
-      {/* secondary row: priority + date + notes */}
       <div className="flex items-stretch border-t-[3px] border-pixel-ink flex-wrap">
-        {/* priority segmented control — color-only, selected gets black box outline */}
         <div className="flex items-stretch">
           {PRIORITIES.map((p, i) => {
             const selected = priority === p.value;
@@ -79,26 +76,24 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
                 title={p.value}
                 aria-label={`priority ${p.value}`}
                 aria-pressed={selected}
-                className={`w-9 sm:w-10 self-stretch ${p.color} ${i > 0 ? 'border-l-[2px] border-pixel-ink' : ''} ${selected ? 'outline outline-[3px] outline-pixel-ink -outline-offset-[3px]' : 'opacity-40 hover:opacity-70'} transition-opacity`}
+                className={`w-9 sm:w-10 self-stretch ${p.color} ${i > 0 ? 'border-l-[2px] border-pixel-ink' : ''} ${selected ? 'outline outline-[3px] outline-pixel-ink -outline-offset-[3px]' : 'opacity-40 hover:opacity-80'} transition-opacity`}
               />
             );
           })}
         </div>
-        {/* date — click to open native picker, icon + YYYY/MM/DD */}
         <button
           type="button"
           onClick={() => dateRef.current?.showPicker?.()}
           className={`flex items-center gap-2 px-3 py-2 text-[12px] border-l-[3px] border-pixel-ink hover:bg-pixel-bg ${due ? 'bg-pixel-yellow/30' : 'text-pixel-ink/60'}`}
         >
-          <img src="/icon-calendar.svg" width={14} height={14} alt="" className="shrink-0" />
+          <img src="/icon-calendar.svg" width={16} height={16} alt="" className="shrink-0" />
           <span className="pixel-mono">{due || 'date'}</span>
         </button>
-
         {due && (
           <button
             type="button"
             onClick={() => setDue('')}
-            aria-label="clear date"
+            aria-label="clear due date"
             className="px-2 text-[14px] text-pixel-ink/50 hover:text-pixel-red border-l-[2px] border-pixel-ink/30"
           >
             ×
@@ -114,7 +109,6 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
           aria-hidden
         />
 
-        {/* notes toggle — pushed right */}
         <button
           type="button"
           onClick={() => setShowNotes((v) => !v)}
@@ -125,7 +119,6 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
         </button>
       </div>
 
-      {/* optional notes row */}
       {showNotes && (
         <div className="border-t-[3px] border-pixel-ink">
           <textarea

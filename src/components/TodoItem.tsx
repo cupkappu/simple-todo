@@ -2,10 +2,10 @@
 import { useState, useRef, useEffect } from 'react';
 import type { Todo, Priority } from '@/lib/types';
 
-const PRIORITIES: { value: Priority; color: string }[] = [
-  { value: 'low',    color: 'bg-pixel-green'  },
-  { value: 'medium', color: 'bg-pixel-yellow' },
-  { value: 'high',   color: 'bg-pixel-red'    },
+const PRIORITIES: { value: Priority; color: string; text: string }[] = [
+  { value: 'low',    color: 'bg-pixel-green',  text: 'text-pixel-ink'  },
+  { value: 'medium', color: 'bg-pixel-yellow', text: 'text-pixel-ink'  },
+  { value: 'high',   color: 'bg-pixel-red',    text: 'text-white'     },
 ];
 
 function todayStr() {
@@ -32,6 +32,7 @@ export function TodoItem({
   isDragOver,
   isNew,
   justCompleted,
+  leaving,
 }: {
   todo: Todo;
   onToggle: (id: number, completed: boolean) => Promise<void>;
@@ -45,6 +46,7 @@ export function TodoItem({
   isDragOver: boolean;
   isNew?: boolean;
   justCompleted?: boolean;
+  leaving?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -55,6 +57,7 @@ export function TodoItem({
     due_date: todo.due_date ?? '',
   });
   const [completing, setCompleting] = useState(false);
+  const [showCheckStroke, setShowCheckStroke] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const editDateRef = useRef<HTMLInputElement>(null);
   const prevDone = useRef(todo.completed === 1);
@@ -74,14 +77,15 @@ export function TodoItem({
     }
   }, [todo.id, todo.title, todo.notes, todo.priority, todo.due_date, editing]);
 
-  // Trigger complete animation when completed flips to 1
   useEffect(() => {
     const nowDone = todo.completed === 1;
     if (nowDone && !prevDone.current) {
       setCompleting(true);
-      const t = setTimeout(() => setCompleting(false), 400);
+      setShowCheckStroke(true);
+      const t1 = setTimeout(() => setCompleting(false), 400);
+      const t2 = setTimeout(() => setShowCheckStroke(false), 220);
       prevDone.current = nowDone;
-      return () => clearTimeout(t);
+      return () => { clearTimeout(t1); clearTimeout(t2); };
     }
     prevDone.current = nowDone;
   }, [todo.completed]);
@@ -89,6 +93,7 @@ export function TodoItem({
   const done = todo.completed === 1;
   const overdue = isOverdue(todo);
   const dueToday = isDueToday(todo);
+  const showComplete = justCompleted || completing;
 
   async function save() {
     await onUpdate(todo.id, {
@@ -110,16 +115,12 @@ export function TodoItem({
     setEditing(false);
   }
 
-  const showComplete = justCompleted || completing;
-
   return (
     <div
       draggable={!editing}
       onDragStart={(e) => onDragStart(e, todo.id)}
       onDragOver={(e) => onDragOver(e, todo.id)}
-      onDrop={(e) => onDrop(e, todo.id)}
-      onDragEnd={onDragEnd}
-      className={`pixel-border-sm bg-white transition ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done && !showComplete ? 'opacity-60' : ''} ${isNew ? 'animate-pixel-new-flash' : ''} ${showComplete ? 'animate-pixel-complete' : ''}`}
+      className={`pixel-border-sm bg-white transition-colors duration-100 ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done && !showComplete ? 'opacity-60' : ''} ${isNew ? 'animate-pixel-new-flash' : ''} ${showComplete ? 'animate-pixel-complete' : ''} ${leaving ? 'animate-pixel-shake' : ''} hover:translate-x-[2px] transition-transform`}
     >
       {editing ? (
         <div className="flex flex-col">
@@ -183,7 +184,7 @@ export function TodoItem({
               onClick={() => editDateRef.current?.showPicker?.()}
               className={`flex items-center gap-2 px-3 py-2 text-[12px] border-r-[2px] border-pixel-ink/20 hover:bg-pixel-bg ${draft.due_date ? 'bg-pixel-yellow/30' : 'text-pixel-ink/60'}`}
             >
-              <img src="/icon-calendar.svg" width={14} height={14} alt="" className="shrink-0" />
+              <img src="/icon-calendar.svg" width={16} height={16} alt="" className="shrink-0" />
               <span className="pixel-mono">{draft.due_date || 'date'}</span>
             </button>
             {draft.due_date && (
@@ -217,25 +218,67 @@ export function TodoItem({
         </div>
       ) : (
         <div className="flex items-stretch">
-          {/* checkbox */}
+          {/* checkbox — multi-step click feedback */}
           <button
             aria-label={done ? 'Mark incomplete' : 'Mark complete'}
             onClick={() => onToggle(todo.id, !done)}
-            className={`shrink-0 w-10 h-auto border-r-[3px] border-pixel-ink flex items-center justify-center transition-colors duration-100 active:animate-pixel-press ${done ? 'bg-pixel-green' : 'bg-white hover:bg-pixel-bg'}`}
+            className={`relative shrink-0 w-11 h-auto border-r-[3px] border-pixel-ink flex items-center justify-center transition-colors duration-100 active:animate-pixel-press ${done ? 'bg-pixel-green' : 'bg-white hover:bg-pixel-bg'} ${showComplete ? 'animate-pixel-yellow-flash' : ''}`}
           >
-            {done ? <span className="text-[18px] font-bold animate-pixel-check inline-block">✓</span> : <span className="w-4 h-4 border-2 border-pixel-ink" />}
+            {/* Empty-state hollow square with crisp pixel border */}
+            {!done && (
+              <span className="w-4 h-4 border-[3px] border-pixel-ink bg-white" aria-hidden />
+            )}
+            {/* Filled state: pixel-perfect ✓ check (drawn via path stroke) */}
+            {done && (
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                className={`${showComplete ? 'animate-pixel-check-stroke' : ''}`}
+                aria-hidden
+              >
+                <path
+                  d="M4 13 L9 18 L20 6"
+                  fill="none"
+                  stroke="#1a1736"
+                  strokeWidth="4"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
+                  strokeDasharray="24"
+                  strokeDashoffset={showComplete || showCheckStroke ? '0' : '24'}
+                />
+              </svg>
+            )}
           </button>
 
-          {/* priority stripe */}
-          <div className={`w-2 shrink-0 ${PRIORITIES.find(p => p.value === todo.priority)?.color}`} aria-hidden />
+          {/* priority stripe — vertical bar, animated grow on new row */}
+          <div className={`relative w-2 shrink-0 bg-pixel-ink/80 overflow-hidden`} aria-hidden>
+            <div
+              className={`absolute inset-0 ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${isNew ? 'animate-pixel-stripe-grow origin-bottom' : ''} ${done ? 'opacity-40' : ''}`}
+            />
+          </div>
 
           {/* main content */}
           <div className="flex-1 min-w-0 p-3">
             <div className="flex items-baseline gap-2 flex-wrap">
-              <span className={`text-[18px] leading-[1.4] break-words ${done ? 'line-through' : ''}`}>
+              <span
+                className={`text-[18px] leading-[1.4] break-words font-bold ${done ? 'line-through' : ''} ${done && !showComplete ? 'text-pixel-ink/60' : ''}`}
+                style={
+                  done && showComplete
+                    ? {
+                        backgroundImage: 'linear-gradient(to right, #1a1736 0%, #1a1736 100%)',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: '0 60%',
+                        backgroundSize: showComplete ? '100% 3px' : '0% 3px',
+                      }
+                    : undefined
+                }
+              >
                 {todo.title}
               </span>
-              <span className={`pixel-sm text-[11px] uppercase px-1.5 py-px ${PRIORITIES.find(p => p.value === todo.priority)?.color} border-2 border-pixel-ink`}>
+              <span
+                className={`pixel-sm text-[11px] uppercase font-bold tracking-wider px-1.5 py-px ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${PRIORITIES.find(p => p.value === todo.priority)?.text} ${done ? 'opacity-50' : ''} border-2 border-pixel-ink`}
+              >
                 {todo.priority}
               </span>
             </div>
@@ -243,9 +286,9 @@ export function TodoItem({
               <div className="flex items-center gap-2 mt-1 flex-wrap">
                 {todo.due_date && (
                   <span
-                    className={`pixel-sm text-[11px] px-1.5 py-px border-2 border-pixel-ink uppercase ${
+                    className={`pixel-sm text-[11px] px-1.5 py-px border-2 border-pixel-ink uppercase font-bold ${
                       overdue ? 'bg-pixel-red text-white animate-pixel-blink' : dueToday ? 'bg-pixel-yellow' : 'bg-pixel-bg'
-                    }`}
+                    } ${done ? 'opacity-50' : ''}`}
                     title={overdue ? 'overdue' : dueToday ? 'due today' : ''}
                   >
                     {overdue ? 'LATE ' : dueToday ? 'TODAY ' : ''}{todo.due_date}

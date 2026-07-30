@@ -243,7 +243,6 @@ export default function HomePage() {
                   onDragEnd={handleDragEnd}
                   isDragging={dragId === t.id}
                   isDragOver={overId === t.id && dragId !== t.id}
-                  isNew={isNew}
                 />
               </li>
             );
