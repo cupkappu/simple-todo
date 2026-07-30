@@ -6,6 +6,7 @@ export type Priority = 'low' | 'medium' | 'high';
 
 export interface Todo {
   id: number;
+  owner: string;
   title: string;
   notes: string | null;
   priority: Priority;
@@ -28,6 +29,7 @@ export function getDb(): Database.Database {
   db.exec(`
     CREATE TABLE IF NOT EXISTS todos (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      owner TEXT NOT NULL DEFAULT '',
       title TEXT NOT NULL,
       notes TEXT,
       priority TEXT NOT NULL DEFAULT 'medium',
@@ -39,7 +41,22 @@ export function getDb(): Database.Database {
     );
     CREATE INDEX IF NOT EXISTS idx_todos_completed ON todos(completed);
     CREATE INDEX IF NOT EXISTS idx_todos_position ON todos(position);
+    CREATE INDEX IF NOT EXISTS idx_todos_owner ON todos(owner);
   `);
+  // Schema migration for old DBs that predate the owner column.
+  const cols = db.prepare(`PRAGMA table_info(todos)`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === 'owner')) {
+    db.exec(`ALTER TABLE todos ADD COLUMN owner TEXT NOT NULL DEFAULT ''`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_todos_owner ON todos(owner)`);
+  }
+  // Backfill legacy rows (owner='') into a designated user, if configured.
+  const legacyAssignee = process.env.LEGACY_OWNER;
+  if (legacyAssignee) {
+    const r = db.prepare(`UPDATE todos SET owner = ? WHERE owner = ''`).run(legacyAssignee);
+    if (r.changes > 0) {
+      console.log(`[db] assigned ${r.changes} legacy todo(s) to "${legacyAssignee}"`);
+    }
+  }
   _db = db;
   return db;
 }

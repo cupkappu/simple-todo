@@ -28,7 +28,6 @@ const config: Config = {
         'pixel-lg': '6px 6px 0 0 #1a1736',
       },
       keyframes: {
-        // pixel-style step animations (no smooth easing)
         'pixel-pop': {
           '0%':   { transform: 'scale(0)' },
           '70%':  { transform: 'scale(1.15)' },
@@ -65,10 +64,6 @@ const config: Config = {
           '0%, 100%': { outlineColor: 'rgba(91,124,255,1)' },
           '50%':      { outlineColor: 'rgba(91,124,255,0.4)' },
         },
-        'pixel-progress-fill': {
-          '0%':   { width: '0%' },
-          '100%': { width: 'var(--target-width, 0%)' },
-        },
         'pixel-press': {
           '0%':   { transform: 'scale(1)' },
           '50%':  { transform: 'scale(0.92)' },
@@ -78,6 +73,41 @@ const config: Config = {
           '0%':   { transform: 'scale(0) rotate(0deg)',   opacity: '0' },
           '50%':  { transform: 'scale(1.3) rotate(8deg)', opacity: '1' },
           '100%': { transform: 'scale(1) rotate(0deg)',   opacity: '1' },
+        },
+        'pixel-drop-bounce': {
+          '0%':   { transform: 'translateY(-14px)', opacity: '0' },
+          '40%':  { transform: 'translateY(4px)',  opacity: '1' },
+          '60%':  { transform: 'translateY(-3px)', opacity: '1' },
+          '80%':  { transform: 'translateY(1px)',  opacity: '1' },
+          '100%': { transform: 'translateY(0)',    opacity: '1' },
+        },
+        'pixel-new-flash': {
+          '0%, 100%': { boxShadow: '4px 4px 0 0 #1a1736' },
+          '20%':      { boxShadow: '4px 4px 0 0 #5b7cff, 0 0 0 4px #ffd86b' },
+          '40%':      { boxShadow: '4px 4px 0 0 #1a1736' },
+          '60%':      { boxShadow: '4px 4px 0 0 #5b7cff, 0 0 0 4px #ffd86b' },
+          '80%':      { boxShadow: '4px 4px 0 0 #1a1736' },
+        },
+        'pixel-complete': {
+          '0%':   { transform: 'translateX(0) scale(1)',         backgroundColor: 'rgba(123,228,168,0)' },
+          '20%':  { transform: 'translateX(-10px) scale(1.01)',  backgroundColor: 'rgba(123,228,168,0.6)' },
+          '40%':  { transform: 'translateX(6px) scale(1)',       backgroundColor: 'rgba(123,228,168,0.4)' },
+          '60%':  { transform: 'translateX(-3px) scale(1)',      backgroundColor: 'rgba(123,228,168,0.2)' },
+          '100%': { transform: 'translateX(0) scale(1)',         backgroundColor: 'rgba(123,228,168,0)' },
+        },
+        'pixel-line-through': {
+          '0%':   { backgroundSize: '0% 3px' },
+          '100%': { backgroundSize: '100% 3px' },
+        },
+        'pixel-submit-bounce': {
+          '0%':   { transform: 'scale(1)' },
+          '40%':  { transform: 'scale(0.82)' },
+          '70%':  { transform: 'scale(1.08)' },
+          '100%': { transform: 'scale(1)' },
+        },
+        'pixel-input-flash': {
+          '0%, 100%': { boxShadow: '4px 4px 0 0 #1a1736' },
+          '50%':      { boxShadow: '4px 4px 0 0 #ffd86b' },
         },
       },
       animation: {
@@ -89,9 +119,14 @@ const config: Config = {
         'pixel-flash':        'pixel-flash-yellow 280ms steps(3, end)',
         'pixel-blink':        'pixel-blink 1.4s steps(2, end) infinite',
         'pixel-pulse-out':    'pixel-pulse-outline 600ms steps(3, end) infinite',
-        'pixel-progress':     'pixel-progress-fill 600ms steps(8, end)',
         'pixel-press':        'pixel-press 120ms steps(2, end)',
         'pixel-check':        'pixel-check 240ms steps(3, end)',
+        'pixel-drop-bounce':  'pixel-drop-bounce 380ms steps(5, end)',
+        'pixel-new-flash':    'pixel-new-flash 1.2s steps(5, end) 2',
+        'pixel-complete':     'pixel-complete 360ms steps(4, end)',
+        'pixel-line-through': 'pixel-line-through 280ms steps(4, end) forwards',
+        'pixel-submit':       'pixel-submit-bounce 220ms steps(3, end)',
+        'pixel-input-flash':  'pixel-input-flash 320ms steps(2, end)',
       },
     },
   },

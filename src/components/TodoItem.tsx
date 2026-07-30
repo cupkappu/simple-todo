@@ -30,6 +30,8 @@ export function TodoItem({
   onDragEnd,
   isDragging,
   isDragOver,
+  isNew,
+  justCompleted,
 }: {
   todo: Todo;
   onToggle: (id: number, completed: boolean) => Promise<void>;
@@ -41,6 +43,8 @@ export function TodoItem({
   onDragEnd: () => void;
   isDragging: boolean;
   isDragOver: boolean;
+  isNew?: boolean;
+  justCompleted?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -50,8 +54,10 @@ export function TodoItem({
     priority: todo.priority,
     due_date: todo.due_date ?? '',
   });
+  const [completing, setCompleting] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const editDateRef = useRef<HTMLInputElement>(null);
+  const prevDone = useRef(todo.completed === 1);
 
   useEffect(() => {
     if (editing) titleRef.current?.focus();
@@ -67,6 +73,18 @@ export function TodoItem({
       });
     }
   }, [todo.id, todo.title, todo.notes, todo.priority, todo.due_date, editing]);
+
+  // Trigger complete animation when completed flips to 1
+  useEffect(() => {
+    const nowDone = todo.completed === 1;
+    if (nowDone && !prevDone.current) {
+      setCompleting(true);
+      const t = setTimeout(() => setCompleting(false), 400);
+      prevDone.current = nowDone;
+      return () => clearTimeout(t);
+    }
+    prevDone.current = nowDone;
+  }, [todo.completed]);
 
   const done = todo.completed === 1;
   const overdue = isOverdue(todo);
@@ -92,6 +110,8 @@ export function TodoItem({
     setEditing(false);
   }
 
+  const showComplete = justCompleted || completing;
+
   return (
     <div
       draggable={!editing}
@@ -99,7 +119,7 @@ export function TodoItem({
       onDragOver={(e) => onDragOver(e, todo.id)}
       onDrop={(e) => onDrop(e, todo.id)}
       onDragEnd={onDragEnd}
-      className={`pixel-border-sm bg-white transition ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done ? 'opacity-60' : ''}`}
+      className={`pixel-border-sm bg-white transition ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done && !showComplete ? 'opacity-60' : ''} ${isNew ? 'animate-pixel-new-flash' : ''} ${showComplete ? 'animate-pixel-complete' : ''}`}
     >
       {editing ? (
         <div className="flex flex-col">
@@ -142,7 +162,6 @@ export function TodoItem({
 
           {/* controls row: priority + date */}
           <div className="flex items-stretch flex-wrap">
-            {/* priority segmented */}
             <div className="flex items-stretch border-r-[2px] border-pixel-ink/20">
               {PRIORITIES.map((p, i) => {
                 const selected = draft.priority === p.value;
@@ -159,7 +178,6 @@ export function TodoItem({
                 );
               })}
             </div>
-            {/* date chip */}
             <button
               type="button"
               onClick={() => editDateRef.current?.showPicker?.()}

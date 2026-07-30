@@ -1,43 +1,51 @@
 import { getDb, type Todo, type Priority } from './db';
 
-export function listTodos(): Todo[] {
-  const rows = getDb()
+export function listTodos(owner: string): Todo[] {
+  return getDb()
     .prepare(
-      `SELECT * FROM todos ORDER BY completed ASC, position ASC, id ASC`
+      `SELECT * FROM todos WHERE owner = ? ORDER BY completed ASC, position ASC, id ASC`
     )
-    .all() as Todo[];
-  return rows;
+    .all(owner) as Todo[];
 }
 
-export function createTodo(input: {
-  title: string;
-  notes?: string | null;
-  priority?: Priority;
-  due_date?: string | null;
-}): Todo {
+export function createTodo(
+  owner: string,
+  input: {
+    title: string;
+    notes?: string | null;
+    priority?: Priority;
+    due_date?: string | null;
+  }
+): Todo {
   const db = getDb();
-  const max = (db.prepare(`SELECT COALESCE(MAX(position), 0) AS m FROM todos`).get() as { m: number }).m;
+  const max = (
+    db.prepare(`SELECT COALESCE(MAX(position), 0) AS m FROM todos WHERE owner = ?`).get(owner) as { m: number }
+  ).m;
   const stmt = db.prepare(
-    `INSERT INTO todos (title, notes, priority, due_date, position)
-     VALUES (?, ?, ?, ?, ?)`
+    `INSERT INTO todos (owner, title, notes, priority, due_date, position)
+     VALUES (?, ?, ?, ?, ?, ?)`
   );
   const info = stmt.run(
+    owner,
     input.title.trim(),
     input.notes?.trim() || null,
     input.priority || 'medium',
     input.due_date || null,
     max + 1
   );
-  return getTodo(Number(info.lastInsertRowid));
+  return getTodo(owner, Number(info.lastInsertRowid));
 }
 
-export function getTodo(id: number): Todo {
-  const row = getDb().prepare(`SELECT * FROM todos WHERE id = ?`).get(id) as Todo | undefined;
+export function getTodo(owner: string, id: number): Todo {
+  const row = getDb()
+    .prepare(`SELECT * FROM todos WHERE id = ? AND owner = ?`)
+    .get(id, owner) as Todo | undefined;
   if (!row) throw new Error('Todo not found');
   return row;
 }
 
 export function updateTodo(
+  owner: string,
   id: number,
   patch: Partial<{
     title: string;
@@ -47,6 +55,8 @@ export function updateTodo(
     completed: boolean;
   }>
 ): Todo {
+  // Ensure ownership before update
+  getTodo(owner, id);
   const fields: string[] = [];
   const values: unknown[] = [];
   if (patch.title !== undefined) {
@@ -70,35 +80,39 @@ export function updateTodo(
     values.push(patch.completed ? 1 : 0);
   }
   fields.push(`updated_at = datetime('now')`);
-  values.push(id);
+  values.push(id, owner);
   getDb()
-    .prepare(`UPDATE todos SET ${fields.join(', ')} WHERE id = ?`)
+    .prepare(`UPDATE todos SET ${fields.join(', ')} WHERE id = ? AND owner = ?`)
     .run(...values);
-  return getTodo(id);
+  return getTodo(owner, id);
 }
 
-export function deleteTodo(id: number): void {
-  getDb().prepare(`DELETE FROM todos WHERE id = ?`).run(id);
+export function deleteTodo(owner: string, id: number): void {
+  // Ensure ownership before delete
+  getTodo(owner, id);
+  getDb().prepare(`DELETE FROM todos WHERE id = ? AND owner = ?`).run(id, owner);
 }
 
-export function reorderTodos(orderedIds: number[]): void {
+export function reorderTodos(owner: string, orderedIds: number[]): void {
   const db = getDb();
-  const stmt = db.prepare(`UPDATE todos SET position = ?, updated_at = datetime('now') WHERE id = ?`);
+  const stmt = db.prepare(
+    `UPDATE todos SET position = ?, updated_at = datetime('now') WHERE id = ? AND owner = ?`
+  );
   const tx = db.transaction((ids: number[]) => {
-    ids.forEach((id, idx) => stmt.run(idx, id));
+    ids.forEach((id, idx) => stmt.run(idx, id, owner));
   });
   tx(orderedIds);
 }
 
-export function getStats(): { total: number; done: number; pending: number } {
+export function getStats(owner: string): { total: number; done: number; pending: number } {
   const row = getDb()
     .prepare(
       `SELECT
          COUNT(*) AS total,
          SUM(CASE WHEN completed = 1 THEN 1 ELSE 0 END) AS done
-       FROM todos`
+       FROM todos WHERE owner = ?`
     )
-    .get() as { total: number; done: number };
+    .get(owner) as { total: number; done: number };
   const done = row.done ?? 0;
   return { total: row.total, done, pending: row.total - done };
 }

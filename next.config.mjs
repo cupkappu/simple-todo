@@ -4,9 +4,6 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ['better-sqlite3'],
   },
-  outputFileTracingIncludes: {
-    '/': ['./public/**/*', './data/**/*', './.next/static/**/*'],
-  },
   webpack: (config, { isServer }) => {
     if (isServer) {
       config.externals = config.externals || [];

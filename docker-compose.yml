@@ -9,6 +9,8 @@ services:
     environment:
       DB_PATH: /app/data/todo.db
       NODE_ENV: production
+      TRUST_PROXY_AUTH: "1"   # required: trust Remote-User from reverse proxy
+      LEGACY_OWNER: cup       # on first run after schema migration, assign orphan todos to user "cup"
     volumes:
       - todo-data:/app/data
     healthcheck:

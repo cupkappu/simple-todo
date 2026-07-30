@@ -226,11 +226,12 @@ export default function HomePage() {
             const isLeaving = leavingIds.has(t.id);
             const animClass = isLeaving
               ? 'animate-pixel-slide-out'
-              : isNew
-              ? 'animate-pixel-drop-in'
               : '';
             return (
-              <li key={t.id} className={animClass}>
+              <li
+                key={t.id}
+                className={`${animClass} ${isNew ? 'animate-pixel-drop-bounce' : ''}`}
+              >
                 <TodoItem
                   todo={t}
                   onToggle={handleToggle}
@@ -242,6 +243,7 @@ export default function HomePage() {
                   onDragEnd={handleDragEnd}
                   isDragging={dragId === t.id}
                   isDragOver={overId === t.id && dragId !== t.id}
+                  isNew={isNew}
                 />
               </li>
             );
