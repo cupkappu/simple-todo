@@ -24,10 +24,6 @@ export function TodoItem({
   onToggle,
   onUpdate,
   onDelete,
-  onDragStart,
-  onDragOver,
-  onDrop,
-  onDragEnd,
   isDragging,
   isDragOver,
   isNew,
@@ -38,10 +34,6 @@ export function TodoItem({
   onToggle: (id: number, completed: boolean) => Promise<void>;
   onUpdate: (id: number, patch: Partial<Todo>) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
-  onDragStart: (e: React.DragEvent, id: number) => void;
-  onDragOver: (e: React.DragEvent, id: number) => void;
-  onDrop: (e: React.DragEvent, id: number) => void;
-  onDragEnd: () => void;
   isDragging: boolean;
   isDragOver: boolean;
   isNew?: boolean;
@@ -117,9 +109,6 @@ export function TodoItem({
 
   return (
     <div
-      draggable={!editing}
-      onDragStart={(e) => onDragStart(e, todo.id)}
-      onDragOver={(e) => onDragOver(e, todo.id)}
       className={`pixel-border-sm bg-white transition-colors duration-100 ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done && !showComplete ? 'opacity-60' : ''} ${isNew ? 'animate-pixel-new-flash' : ''} ${showComplete ? 'animate-pixel-complete' : ''} ${leaving ? 'animate-pixel-shake' : ''} hover:translate-x-[2px] transition-transform`}
     >
       {editing ? (

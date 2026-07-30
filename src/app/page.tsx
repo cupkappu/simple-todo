@@ -15,7 +15,7 @@ import type { Todo, Stats, Priority } from '@/lib/types';
 export default function HomePage() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [stats, setStats] = useState<Stats>({ total: 0, done: 0, pending: 0 });
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>('pending');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dragId, setDragId] = useState<number | null>(null);
@@ -125,45 +125,6 @@ export default function HomePage() {
     [todos, refresh]
   );
 
-  // Drag reorder
-  const handleDragStart = useCallback((e: React.DragEvent, id: number) => {
-    setDragId(id);
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', String(id));
-  }, []);
-  const handleDragOver = useCallback((e: React.DragEvent, id: number) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    if (id !== overId) setOverId(id);
-  }, [overId]);
-  const handleDrop = useCallback(
-    async (e: React.DragEvent, targetId: number) => {
-      e.preventDefault();
-      const sourceId = dragId;
-      setDragId(null);
-      setOverId(null);
-      if (sourceId == null || sourceId === targetId) return;
-      const active = todos.filter((t) => t.completed === 0);
-      const done = todos.filter((t) => t.completed === 1);
-      const sIdx = active.findIndex((t) => t.id === sourceId);
-      const tIdx = active.findIndex((t) => t.id === targetId);
-      if (sIdx < 0 || tIdx < 0) return;
-      const next = active.slice();
-      const [moved] = next.splice(sIdx, 1);
-      next.splice(tIdx, 0, moved);
-      setTodos([...next, ...done]);
-      try {
-        await reorderTodosApi(next.map((t) => t.id));
-      } catch {
-        refresh();
-      }
-    },
-    [dragId, todos, refresh]
-  );
-  const handleDragEnd = useCallback(() => {
-    setDragId(null);
-    setOverId(null);
-  }, []);
 
   const visible = useMemo(() => {
     if (filter === 'pending') return todos.filter((t) => t.completed === 0);
@@ -224,25 +185,42 @@ export default function HomePage() {
           {visible.map((t) => {
             const isNew = newIds.has(t.id);
             const isLeaving = leavingIds.has(t.id);
-            const animClass = isLeaving
-              ? 'animate-pixel-slide-out'
-              : '';
+            const animClass = isLeaving ? 'animate-pixel-slide-out' : '';
             return (
               <li
                 key={t.id}
-                className={`${animClass} ${isNew ? 'animate-pixel-drop-bounce' : ''}`}
+                draggable={t.completed === 0}
+                onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(t.id)); setDragId(t.id); }}
+                onDragOver={(e) => { if (t.completed === 0) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setOverId(t.id); } }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const sourceId = dragId;
+                  setDragId(null);
+                  setOverId(null);
+                  if (sourceId == null || sourceId === t.id) return;
+                  const active = todos.filter((x) => x.completed === 0);
+                  const done = todos.filter((x) => x.completed === 1);
+                  const sIdx = active.findIndex((x) => x.id === sourceId);
+                  const tIdx = active.findIndex((x) => x.id === t.id);
+                  if (sIdx < 0 || tIdx < 0) return;
+                  const next = active.slice();
+                  const [moved] = next.splice(sIdx, 1);
+                  next.splice(tIdx, 0, moved);
+                  setTodos([...next, ...done]);
+                  reorderTodosApi(next.map((x) => x.id)).catch(() => refresh());
+                }}
+                onDragEnd={() => { setDragId(null); setOverId(null); }}
+                className={`${isLeaving ? 'animate-pixel-slide-out' : ''} ${isNew ? 'animate-pixel-drop-bounce' : ''}`}
               >
                 <TodoItem
                   todo={t}
                   onToggle={handleToggle}
                   onUpdate={handleUpdate}
                   onDelete={handleDelete}
-                  onDragStart={handleDragStart}
-                  onDragOver={handleDragOver}
-                  onDrop={handleDrop}
-                  onDragEnd={handleDragEnd}
                   isDragging={dragId === t.id}
                   isDragOver={overId === t.id && dragId !== t.id}
+                  isNew={isNew}
+                  leaving={isLeaving}
                 />
               </li>
             );
