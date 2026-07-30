@@ -4,10 +4,15 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Simple Todo',
   description: 'A minimal pixel-art todo app',
-  manifest: '/manifest.webmanifest',
+  manifest: '/manifest.json',
   icons: {
-    icon: '/icon-192.svg',
-    apple: '/icon-192.svg',
+    icon: '/icon-192.png',
+    apple: '/icon-192.png',
+  },
+  appleWebApp: {
+    capable: true,
+    title: 'Todo',
+    statusBarStyle: 'default',
   },
 };
 
@@ -21,6 +26,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
+      </head>
       <body>
         {children}
         <script

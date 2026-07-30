@@ -1,6 +1,6 @@
 // Service worker: network-first for HTML, cache-first for static assets
 const CACHE = 'simple-todo-v3';
-const SHELL = ['/manifest.webmanifest', '/icon-192.svg', '/icon-512.svg', '/fonts/Galmuri11.ttf', '/fonts/Galmuri9.ttf', '/fonts/GalmuriMono7.ttf'];
+const SHELL = ['/manifest.json', '/icon-192.png', '/icon-512.png', '/fonts/Galmuri11.ttf', '/fonts/Galmuri9.ttf', '/fonts/GalmuriMono7.ttf'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
