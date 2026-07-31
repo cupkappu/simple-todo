@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { TodoInput } from '@/components/TodoInput';
 import { TodoItem } from '@/components/TodoItem';
 import { FilterBar, type Filter } from '@/components/FilterBar';
+import { useEffects } from '@/components/EffectsLayer';
 import {
   fetchTodos,
   createTodoApi,
@@ -11,51 +12,6 @@ import {
   reorderTodosApi,
 } from '@/lib/api';
 import type { Todo, Stats, Priority } from '@/lib/types';
-
-const PARTICLE_COLORS = ['#7be4a8', '#a78bff', '#ffd86b', '#5b7cff', '#ff7ad9'];
-
-function ParticleBurst({ x, y }: { x: number; y: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    // Fire 12 particles in random directions with WAAPI.
-    for (let i = 0; i < 12; i++) {
-      const span = document.createElement('span');
-      span.style.position = 'absolute';
-      span.style.left = '0px';
-      span.style.top = '0px';
-      span.style.width = '6px';
-      span.style.height = '6px';
-      span.style.marginLeft = '-3px';
-      span.style.marginTop = '-3px';
-      span.style.background = PARTICLE_COLORS[i % PARTICLE_COLORS.length];
-      span.style.border = '1px solid #1a1736';
-      span.style.pointerEvents = 'none';
-      span.style.imageRendering = 'pixelated';
-      el.appendChild(span);
-
-      const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.6;
-      const dist = 40 + Math.random() * 50; // 40–90px
-      const dx = Math.cos(angle) * dist;
-      const dy = Math.sin(angle) * dist;
-      const delay = Math.random() * 80;
-      const dur = 1000 + Math.random() * 400;
-      const anim = span.animate(
-        [
-          { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-          { transform: `translate(${dx * 0.6}px, ${dy * 0.6}px) scale(0.7)`, opacity: 0.9 },
-          { transform: `translate(${dx}px, ${dy}px) scale(0)`, opacity: 0 },
-        ],
-        { duration: dur, delay, easing: 'steps(8, end)', fill: 'forwards' }
-      );
-      anim.onfinish = () => span.remove();
-    }
-  }, []);
-
-  return <div ref={ref} className="pointer-events-none fixed z-50" style={{ left: x, top: y }} />;
-}
 
 export default function HomePage() {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -71,11 +27,12 @@ export default function HomePage() {
   // can finish (line-through draw, particles, row pop) before fading out.
   // Only meaningful in 'pending' filter; harmless in 'all' / 'done'.
   const [completingIds, setCompletingIds] = useState<Set<number>>(new Set());
-  // Particle bursts rendered outside the list so they survive item removal.
-  const [particles, setParticles] = useState<{ key: number; x: number; y: number }[]>([]);
-  const particleKeyRef = useRef(0);
+  // Rows that finished their completion animation and are fading out.
+  const [fadingIds, setFadingIds] = useState<Set<number>>(new Set());
+
   const [initialReveal, setInitialReveal] = useState(true);
   const [filterKey, setFilterKey] = useState(0);
+  const effects = useEffects();
 
   // FLIP animation: when a todo is removed from the visible list,
   // items below it slide up smoothly to fill the gap.
@@ -129,19 +86,11 @@ export default function HomePage() {
         // 1) Mark as "animating completion" immediately so the row stays
         //    visible in 'pending' and the TodoItem plays its animation.
         setCompletingIds(prev => new Set(prev).add(id));
-        // Spawn particle burst at the checkbox position (independent of the
-        // row — the row may disappear before the particles finish flying).
+        // Particle burst at the checkbox — effect layer owns its lifetime,
+        // independent of the row (row removed ~1100ms, particles ~1500ms).
         const li = document.querySelector(`li[data-id="${id}"]`);
         const btn = li?.querySelector('button[aria-label="Mark complete"]');
-        if (btn) {
-          const r = btn.getBoundingClientRect();
-          const key = ++particleKeyRef.current;
-          setParticles(prev => [...prev, { key, x: r.left + r.width / 2, y: r.top + r.height / 2 }]);
-          // Particles outlive the row (row removed ~1100ms, particles ~1500ms).
-          setTimeout(() => {
-            setParticles(prev => prev.filter(p => p.key !== key));
-          }, 1500);
-        }
+        if (btn) effects.spawnBurstAtElement(btn);
         // 2) After the click animation finishes, actually commit completed=1.
         setTimeout(() => {
           setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: 1 } : t)));
@@ -149,11 +98,27 @@ export default function HomePage() {
             .then(() => fetchTodos())
             .then(({ stats }) => setStats(stats))
             .catch(() => refresh());
+          // Completion animation is done — start the row fade-out.
+          setFadingIds(prev => new Set(prev).add(id));
         }, 450);
+        // Fade-out is 160ms; once it finishes (~610ms from click) remove
+        // the row from completingIds so it leaves the pending list.
+        setTimeout(() => {
+          setCompletingIds(prev => {
+            const next = new Set(prev);
+            next.delete(id);
+            return next;
+          });
+        }, 610);
         // 3) After the fade-out, remove from completingIds so the row
         //    disappears from the 'pending' filter.
         setTimeout(() => {
           setCompletingIds(prev => {
+            const next = new Set(prev);
+            next.delete(id);
+            return next;
+          });
+          setFadingIds(prev => {
             const next = new Set(prev);
             next.delete(id);
             return next;
@@ -219,7 +184,7 @@ export default function HomePage() {
   const visible = useMemo(() => {
     if (filter === 'pending') {
       // Hide completed items, but keep recently-completed ones so the
-      // completion animation can play out (~900ms).
+      // completion animation (and fade-out) can play out.
       return todos.filter((t) => t.completed === 0 || completingIds.has(t.id));
     }
     if (filter === 'done') return todos.filter((t) => t.completed === 1);
@@ -346,7 +311,7 @@ export default function HomePage() {
                   reorderTodosApi(next.map((x) => x.id)).then(() => {}).catch(() => refresh());
                 }}
                 onDragEnd={() => { setDragId(null); setOverId(null); }}
-                className={`${isLeaving ? 'animate-pixel-slide-out' : ''} ${isNew ? 'animate-pixel-drop-bounce' : ''}`}
+                className={`${isLeaving ? 'animate-pixel-slide-out' : ''} ${isNew ? 'animate-pixel-drop-bounce' : ''} ${fadingIds.has(t.id) ? 'animate-pixel-fade-out' : ''}`}
               >
                 <TodoItem
                   todo={t}
@@ -364,11 +329,6 @@ export default function HomePage() {
           })}
         </ul>
       )}
-
-      {/* particle bursts — fixed overlay, independent of list rows */}
-      {particles.map(p => (
-        <ParticleBurst key={p.key} x={p.x} y={p.y} />
-      ))}
     </main>
   );
 }

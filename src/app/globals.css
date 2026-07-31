@@ -150,3 +150,10 @@ input[type="date"]::-webkit-datetime-edit-fields-wrapper { color: #1a1736; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-track { background: #f4f1ff; }
 *::-webkit-scrollbar-thumb { background: #5b7cff; border: 2px solid #1a1736; }
+
+/* effects layer: particle flight (driven by --dx / --dy custom props) */
+@keyframes particle-fly {
+  from { transform: translate(0, 0) scale(1); opacity: 1; }
+  60%  { transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.6)) scale(0.7); opacity: 0.9; }
+  to   { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}

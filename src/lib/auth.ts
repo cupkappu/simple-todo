@@ -49,6 +49,11 @@ export function errorResponse(err: unknown): NextResponse {
   if (err instanceof HttpError) {
     return NextResponse.json({ error: err.message }, { status: err.status });
   }
+  if (err instanceof Error && err.message === 'Todo not found') {
+    // getTodo/updateTodo/deleteTodo throw a plain Error for missing rows —
+    // map to 404 (also used for cross-owner access: never reveal existence).
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  }
   const msg = err instanceof Error ? err.message : 'internal_error';
   return NextResponse.json({ error: msg }, { status: 500 });
 }

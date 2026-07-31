@@ -121,7 +121,7 @@ function DeleteActions({
             aria-label="Cancel delete"
             title="cancel"
           >
-            <span className="pixel-sm text-[12px] uppercase">cancel</span>
+            <img src="/icon-cancel.png?v=3" width={24} height={24} alt="" style={{ imageRendering: 'pixelated' }} />
           </button>
           <button
             onClick={confirm}
@@ -129,7 +129,7 @@ function DeleteActions({
             aria-label="Confirm delete"
             title="confirm delete"
           >
-            <span className="pixel-sm text-[12px] uppercase font-bold">delete</span>
+            <img src="/icon-confirm.png?v=3" width={24} height={24} alt="" style={{ imageRendering: 'pixelated' }} />
           </button>
         </div>
       )}

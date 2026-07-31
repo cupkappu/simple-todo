@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { EffectsProvider } from '@/components/EffectsLayer';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/icon-192.png" />
       </head>
       <body>
-        {children}
+        <EffectsProvider>
+          {children}
+        </EffectsProvider>
         <script
           dangerouslySetInnerHTML={{
             __html: `
