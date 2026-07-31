@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import { MarkdownNote } from '@/components/MarkdownNote';
 import type { Todo, Priority } from '@/lib/types';
 
 const PRIORITIES: { value: Priority; color: string; text: string }[] = [
@@ -160,6 +161,8 @@ export function TodoItem({
 }) {
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [notesPreview, setNotesPreview] = useState(true);
+  const [notesDraft, setNotesDraft] = useState(todo.notes ?? '');
   const [draft, setDraft] = useState({
     title: todo.title,
     notes: todo.notes ?? '',
@@ -181,6 +184,8 @@ export function TodoItem({
         priority: todo.priority,
         due_date: todo.due_date ?? '',
       });
+      setNotesDraft(todo.notes ?? '');
+      setNotesPreview(true);
     }
   }, [todo.id, todo.title, todo.notes, todo.priority, todo.due_date, editing]);
 
@@ -207,6 +212,13 @@ export function TodoItem({
       due_date: todo.due_date ?? '',
     });
     setEditing(false);
+  }
+
+  // Persist notes changes made in the inline preview/edit panel (e.g. checkbox
+  // toggles inside the markdown view). Single field update — title/priority/
+  // date stay untouched.
+  async function saveNotes(next: string | null) {
+    await onUpdate(todo.id, { notes: next && next.trim() ? next.trim() : null });
   }
 
   return (
@@ -404,9 +416,36 @@ export function TodoItem({
               </div>
             )}
             {expanded && todo.notes && (
-              <p className={`mt-2 text-[16px] text-pixel-ink/80 break-words whitespace-pre-wrap border-l-[3px] border-pixel-ink/30 pl-2 ${showDone ? 'line-through' : ''}`}>
-                {todo.notes}
-              </p>
+              <div className="mt-2 border-l-[3px] border-pixel-ink/30 pl-2">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="pixel-sm text-[10px] uppercase tracking-wider text-pixel-ink/40">markdown</span>
+                  <button
+                    type="button"
+                    onClick={() => setNotesPreview((v) => !v)}
+                    className="pixel-sm text-[11px] text-pixel-ink/60 hover:text-pixel-ink ml-auto"
+                  >
+                    {notesPreview ? 'edit' : 'preview'}
+                  </button>
+                </div>
+                {notesPreview ? (
+                  <MarkdownNote
+                    source={todo.notes}
+                    done={showDone}
+                    onChangeSource={(next) => saveNotes(next)}
+                  />
+                ) : (
+                  <textarea
+                    value={notesDraft}
+                    onChange={(e) => setNotesDraft(e.target.value)}
+                    onBlur={() => {
+                      if (notesDraft !== (todo.notes ?? '')) saveNotes(notesDraft);
+                    }}
+                    className="w-full outline-none resize-none text-[14px] bg-pixel-bg/30 border-2 border-pixel-ink/30 p-2 font-mono leading-snug"
+                    rows={Math.min(12, Math.max(3, notesDraft.split('\n').length + 1))}
+                    maxLength={5000}
+                  />
+                )}
+              </div>
             )}
           </div>
 
