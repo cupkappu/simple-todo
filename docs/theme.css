@@ -53,6 +53,19 @@
   /* 表格 */
   --table-row-alt-bg: rgba(244, 241, 255, 0.6);
 
+  /* search plugin（侧栏顶部搜索框） */
+  --plugin-search-input-bg: #ffffff;
+  --plugin-search-input-color: #1a1736;
+  --plugin-search-input-border-color: #1a1736;
+  --plugin-search-input-border-radius: 0;
+  --plugin-search-input-placeholder-color: #6b6391;
+  --plugin-search-reset-bg: #ffffff;
+  --plugin-search-reset-color: #1a1736;
+  --plugin-search-reset-border-color: #1a1736;
+  --plugin-search-kbd-bg: #ffffff;
+  --plugin-search-kbd-color: #1a1736;
+  --plugin-search-kbd-border-color: #1a1736;
+
   /* 引用 */
   --blockquote-bg: rgba(255, 216, 107, 0.15);
   --blockquote-border-color: #ffd86b;
@@ -80,6 +93,28 @@ body::before {
   background-size: 24px 24px;
   pointer-events: none;
 }
+
+/* search input (sidebar) — pixel-border look matches the rest of the app.
+   We override the .search input rule directly rather than relying on
+   docsify v5's --plugin-search-* variables, because the core stylesheet
+   also defines :root defaults that can re-shadow depending on cascade
+   order. The direct rule wins regardless. */
+.search input {
+  background: #ffffff !important;
+  color: #1a1736 !important;
+  border: 1px solid #1a1736 !important;
+  border-radius: 0 !important;
+  font-family: var(--font-family);
+  padding-block: 6px;
+}
+.search input::placeholder {
+  color: #6b6391 !important;
+  opacity: 1;
+}
+.search .clear-button { background: #ffffff !important; }
+.search .clear-button::before, .search .clear-button::after { background: #1a1736 !important; }
+.search .matching-post .content { color: #4a4470; }
+.search .results-status { color: #4a4470; }
 
 /* ---- 侧栏 ---- */
 .sidebar {
