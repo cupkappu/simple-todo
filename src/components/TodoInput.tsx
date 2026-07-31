@@ -116,7 +116,7 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
           aria-label="toggle notes"
           className={`flex items-center gap-2 px-3 py-2 text-[12px] border-l-[3px] border-pixel-ink ml-auto ${showNotes ? 'bg-pixel-purple/20' : 'text-pixel-ink/60 hover:bg-pixel-purple/10'}`}
         >
-          <img src="/icon-edit.png" width={18} height={18} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
+          <img src="/icon-edit.png" width={30} height={12} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
           <span>notes</span>
         </button>
       </div>

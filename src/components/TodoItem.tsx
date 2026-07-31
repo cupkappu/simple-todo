@@ -98,7 +98,7 @@ function DeleteActions({
           title="edit"
           disabled={isAnimatingComplete}
         >
-          <img src="/icon-edit.png" width={18} height={18} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
+          <img src="/icon-edit.png" width={30} height={12} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
         </button>
         <button
           onClick={open}

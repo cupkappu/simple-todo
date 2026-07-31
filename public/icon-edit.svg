@@ -1,18 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" width="16" height="16">
-  <!-- Horizontal pencil, tip pointing down-right, thick body -->
-  <!-- Eraser cap (left) - taller than body -->
-  <rect x="2"  y="6"  width="5" height="18" fill="#1a1736"/>
-  <!-- Metal ferrule (band between eraser and body) -->
-  <rect x="7"  y="6"  width="2" height="18" fill="#1a1736"/>
-  <!-- Pencil body (thick horizontal block) -->
-  <rect x="9"  y="6"  width="17" height="18" fill="#1a1736"/>
-  <!-- Center ridge line (the "middle line" of the pencil body) -->
-  <rect x="9"  y="14" width="17" height="2" fill="#ffffff"/>
-  <!-- Pencil tip (stair-step down to a point) -->
-  <rect x="26" y="6"  width="3" height="8" fill="#1a1736"/>
-  <rect x="26" y="16" width="3" height="8" fill="#1a1736"/>
-  <rect x="29" y="10" width="3" height="4" fill="#1a1736"/>
-  <rect x="29" y="16" width="3" height="4" fill="#1a1736"/>
-  <!-- Lead point (small black square at bottom-right) -->
-  <rect x="31" y="12" width="1" height="2" fill="#1a1736"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="192" viewBox="0 0 128 48" fill="none" shape-rendering="crispEdges">
+  <title>Black and white pixel pencil</title>
+
+  <!-- eraser -->
+  <rect x="8" y="14" width="12" height="20" fill="#fff" stroke="#000" stroke-width="4"/>
+  <rect x="12" y="18" width="8" height="12" fill="#000"/>
+
+  <!-- metal band -->
+  <rect x="20" y="14" width="12" height="20" fill="#fff" stroke="#000" stroke-width="4"/>
+  <rect x="24" y="14" width="4" height="20" fill="#000"/>
+
+  <!-- pencil body -->
+  <rect x="32" y="14" width="64" height="20" fill="#fff" stroke="#000" stroke-width="4"/>
+  <rect x="40" y="18" width="48" height="4" fill="#000"/>
+  <rect x="40" y="26" width="48" height="4" fill="#000"/>
+
+  <!-- wooden tip -->
+  <path d="M96 14H104V18H108V22H112V26H108V30H104V34H96V14Z"
+        fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="miter"/>
+
+  <!-- graphite -->
+  <path d="M112 22H120V26H112Z" fill="#000"/>
 </svg>
