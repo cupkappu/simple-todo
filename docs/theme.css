@@ -1,0 +1,264 @@
+/* ============================================================
+   Simple Todo · Docsify pixel theme (docsify v5 core + 覆盖)
+   像素风：网格背景、FusionPixel 字体、像素边框、硬阴影
+   响应式布局（桌面侧栏 / 平板 / 手机抽屉）由 Core 内建处理
+   ============================================================ */
+
+/* ---- fonts ---- */
+@font-face {
+  font-family: 'FusionPixel';
+  src: url('fonts/fusion-pixel-12px-proportional-latin.ttf.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'FusionPixel';
+  src: url('fonts/fusion-pixel-12px-proportional-zh_hans.ttf.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---- theme variables（覆盖 core） ---- */
+:root {
+  /* palette（与产品一致） */
+  --color-bg: #f4f1ff;
+  --color-text: #1a1736;
+  --color-mono-min: #1a1736;
+  --color-mono-max: #ffffff;
+  --theme-color: #5b7cff;
+
+  /* 字体 */
+  --font-family: 'FusionPixel', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-family-mono: 'FusionPixel', ui-monospace, monospace;
+  --font-size: 16px;
+
+  /* 侧栏 */
+  --sidebar-width: 280px;
+  --sidebar-bg: rgba(244, 241, 255, 0.94);
+  --sidebar-border-color: #1a1736;
+  --sidebar-link-color: #1a1736;
+  --sidebar-link-color-active: #1a1736;
+  --sidebar-name-color: #5b7cff;
+
+  /* 内容 */
+  --content-max-width: 860px;
+  --content-margin-inline: 32px;
+
+  /* 代码 */
+  --code-bg: #f4f1ff;
+  --code-color: #3a4ec9;
+  --codeblock-bg: #1a1736;
+  --codeblock-color: #7be4a8;
+
+  /* 表格 */
+  --table-row-alt-bg: rgba(244, 241, 255, 0.6);
+
+  /* 引用 */
+  --blockquote-bg: rgba(255, 216, 107, 0.15);
+  --blockquote-border-color: #ffd86b;
+  --blockquote-border-width: 6px;
+
+  /* cover（落地页） */
+  --cover-bg: #f4f1ff;
+  --cover-bg-overlay: rgba(244, 241, 255, 0.85);
+  --cover-color: #1a1736;
+  --cover-title-color: #1a1736;
+  --cover-title-font: 700 44px var(--font-family);
+  --cover-font-size: 17px;
+  --cover-heading-color: #1a1736;
+}
+
+/* ---- 网格背景 ---- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgba(91, 124, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 124, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+/* ---- 侧栏 ---- */
+.sidebar {
+  border-right: 3px solid #1a1736;
+}
+.sidebar .app-name {
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+/* ---- 内容卡片：像素边框 + 硬阴影 ---- */
+.markdown-section {
+  background: #ffffff;
+  border: 3px solid #1a1736;
+  box-shadow: 4px 4px 0 0 rgba(26, 23, 54, 0.9);
+  border-radius: 0;
+  padding: 32px 40px;
+}
+
+/* ---- 标题 ---- */
+.markdown-section h1,
+.markdown-section h2,
+.markdown-section h3,
+.markdown-section h4 {
+  letter-spacing: 0.5px;
+}
+.markdown-section h1 {
+  border-bottom: 3px solid #1a1736;
+  padding-bottom: 12px;
+}
+.markdown-section h2 {
+  border-bottom: 2px solid rgba(26, 23, 54, 0.25);
+  padding-bottom: 8px;
+  margin-top: 40px;
+}
+.markdown-section h1::before,
+.markdown-section h2::before {
+  content: '▮ ';
+  color: #5b7cff;
+}
+
+.markdown-section a { color: #3a4ec9; }
+.markdown-section a:hover { text-decoration: underline; }
+
+/* ---- 行内代码 ---- */
+.markdown-section code {
+  border: 1px solid rgba(26, 23, 54, 0.3);
+  padding: 1px 5px;
+  font-size: 0.9em;
+}
+
+/* ---- 代码块 ---- */
+.markdown-section pre {
+  border: 3px solid #1a1736;
+  box-shadow: 4px 4px 0 0 rgba(26, 23, 54, 0.9);
+  border-radius: 0;
+}
+
+/* ---- 表格 ---- */
+.markdown-section table {
+  border-collapse: collapse;
+}
+.markdown-section table th,
+.markdown-section table td {
+  border: 2px solid #1a1736;
+  padding: 8px 12px;
+}
+.markdown-section table th {
+  background: rgba(91, 124, 255, 0.18);
+}
+
+
+
+/* ============ 落地页（cover） ============ */
+.cover {
+  background-image:
+    linear-gradient(to right, rgba(91, 124, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 124, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.cover .cover-main { z-index: 2; }
+
+/* logo（产品 icon-512.png） */
+.cover-main img {
+  max-width: 120px;
+  image-rendering: pixelated;
+  margin: 0 auto 24px;
+  border: 3px solid #1a1736;
+  box-shadow: 4px 4px 0 0 rgba(26, 23, 54, 0.9);
+}
+
+/* 标题 */
+.cover-main h1 {
+  font-family: var(--font-family);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+/* 标语 */
+.cover-main blockquote {
+  border: none;
+  background: transparent;
+  font-size: var(--cover-font-size);
+  color: #9b95c4;
+  margin: 0 0 24px;
+  padding: 0;
+}
+.cover-main blockquote p { margin: 0; }
+
+/* 特性列表 */
+.cover-main ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.cover-main ul li {
+  font-size: 15px;
+  color: #1a1736;
+}
+.cover-main ul li::before {
+  content: '▮ ';
+  color: #5b7cff;
+}
+
+/* 按钮（像素风：硬阴影 + 按压缩放）
+   docsify v5 不自动加 .button 类；cover 中的导航链接
+   （标题锚点 .anchor 除外）样式化为按钮 */
+.cover-main p > a:not(.anchor) {
+  display: inline-block;
+  margin: 0 8px;
+  padding: 12px 28px;
+  border: 3px solid #1a1736;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 0 rgba(26, 23, 54, 0.9);
+  font-family: var(--font-family);
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  text-decoration: none !important;
+  color: #1a1736;
+  background: #ffffff;
+  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end);
+}
+.cover-main p > a:not(.anchor):first-of-type {
+  background: #5b7cff;
+  color: #ffffff;
+}
+.cover-main p > a:not(.anchor):hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 0 rgba(26, 23, 54, 0.9);
+}
+.cover-main p > a:not(.anchor):active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 0 rgba(26, 23, 54, 0.9);
+}
+
+/* ---- 手机适配 ---- */
+@media (max-width: 600px) {
+  :root {
+    --font-size: 15px;
+    --content-margin-inline: 10px;
+    --cover-title-font: 700 32px var(--font-family);
+  }
+  .markdown-section {
+    padding: 20px 16px;
+  }
+  /* 侧栏抽屉（core 管理显示）保持像素边框 */
+  .sidebar { border-right: 3px solid #1a1736; }
+
+  .cover-main h1 { font-size: 32px; }
+  .cover-main img { max-width: 90px; }
+  .cover-main p > a:not(.anchor) {
+    display: block;
+    margin: 12px auto;
+    width: 70%;
+    text-align: center;
+  }
+}
