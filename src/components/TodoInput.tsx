@@ -82,22 +82,34 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
             );
           })}
         </div>
-        <div className="relative flex items-stretch border-l-[3px] border-pixel-ink">
-          <div className="flex items-center gap-2 px-3 py-2 text-[12px] pointer-events-none">
+        <label
+          className="relative flex items-stretch border-l-[3px] border-pixel-ink cursor-pointer min-h-[44px]"
+          onClick={(e) => {
+            e.preventDefault();
+            const el = dateRef.current;
+            if (!el) return;
+            try {
+              el.showPicker();
+            } catch {
+              el.focus();
+              el.click();
+            }
+          }}
+        >
+          <span className="flex items-center gap-2 px-3 py-2 text-[12px] pointer-events-none">
             <img src="/icon-calendar.png" width={20} height={20} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
             <span className="pixel-mono">{due || 'date'}</span>
-          </div>
+          </span>
           <input
             ref={dateRef}
             type="date"
             value={due}
             onChange={(e) => setDue(e.target.value)}
-            className="absolute inset-0 opacity-0 cursor-pointer"
-            style={{ minHeight: '44px' }}
-            tabIndex={0}
-            aria-label="set due date"
+            className="absolute inset-0 w-full h-full opacity-0 pointer-events-none"
+            tabIndex={-1}
+            aria-hidden
           />
-        </div>
+        </label>
         {due && (
           <button
             type="button"

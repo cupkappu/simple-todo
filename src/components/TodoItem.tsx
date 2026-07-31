@@ -21,8 +21,6 @@ function isDueToday(todo: Todo): boolean {
 
 type TimeoutId = ReturnType<typeof setTimeout>;
 
-const BTN_H = 'h-[34px]';
-
 function DeleteActions({
   isAnimatingComplete,
   onEdit,
@@ -90,10 +88,10 @@ function DeleteActions({
       ref={containerRef}
       className="relative border-l-[3px] border-pixel-ink shrink-0 min-w-[3.5rem] sm:min-w-[4rem] overflow-hidden self-stretch"
     >
-      <div className={`flex flex-col transition-opacity duration-100 ${confirming ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+      <div className={`flex flex-col h-full transition-opacity duration-100 ${confirming ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <button
           onClick={onEdit}
-          className={`${BTN_H} px-2 sm:px-3 hover:bg-pixel-purple/20 border-b-[2px] border-pixel-ink/30 active:animate-pixel-press flex items-center justify-center`}
+          className="flex-1 min-h-[34px] px-2 sm:px-3 hover:bg-pixel-purple/20 border-b-[2px] border-pixel-ink/30 active:animate-pixel-press flex items-center justify-center"
           aria-label="Edit"
           title="edit"
           disabled={isAnimatingComplete}
@@ -102,7 +100,7 @@ function DeleteActions({
         </button>
         <button
           onClick={open}
-          className={`${BTN_H} px-2 sm:px-3 hover:bg-pixel-pink/30 active:animate-pixel-press flex items-center justify-center`}
+          className="flex-1 min-h-[34px] px-2 sm:px-3 hover:bg-pixel-pink/30 active:animate-pixel-press flex items-center justify-center"
           aria-label="Delete"
           title="delete"
           disabled={isAnimatingComplete}
@@ -114,24 +112,24 @@ function DeleteActions({
       {confirming && (
         <div
           ref={panelRef}
-          className="absolute inset-0 flex flex-col border-l-[3px] border-pixel-ink bg-pixel-red text-white"
+          className="absolute inset-0 flex flex-col border-l-[3px] border-pixel-ink text-white"
           style={{ transform: 'translateX(100%)' }}
         >
           <button
             onClick={close}
-            className={`${BTN_H} px-2 sm:px-3 hover:bg-pixel-red/80 active:animate-pixel-press flex items-center justify-center border-b-[2px] border-pixel-ink/30`}
+            className="flex-1 min-h-[34px] px-2 sm:px-3 bg-pixel-blue hover:bg-pixel-blue-deep active:animate-pixel-press flex items-center justify-center border-b-[2px] border-pixel-ink"
             aria-label="Cancel delete"
             title="cancel"
           >
-            <img src="/icon-cancel.png" width={18} height={18} alt="" style={{ imageRendering: 'pixelated' }} />
+            <img src="/icon-cancel.png" width={22} height={22} alt="" style={{ imageRendering: 'pixelated' }} />
           </button>
           <button
             onClick={confirm}
-            className={`${BTN_H} px-2 sm:px-3 bg-pixel-red/60 hover:bg-white hover:text-pixel-red active:animate-pixel-press flex items-center justify-center`}
+            className="flex-1 min-h-[34px] px-2 sm:px-3 bg-pixel-red hover:bg-pixel-red/80 active:animate-pixel-press flex items-center justify-center"
             aria-label="Confirm delete"
             title="confirm delete"
           >
-            <img src="/icon-confirm.png" width={18} height={18} alt="" style={{ imageRendering: 'pixelated' }} />
+            <img src="/icon-confirm.png" width={22} height={22} alt="" style={{ imageRendering: 'pixelated' }} />
           </button>
         </div>
       )}
@@ -277,22 +275,34 @@ export function TodoItem({
                 );
               })}
             </div>
-            <div className="relative flex items-stretch border-r-[2px] border-pixel-ink/20">
-              <div className="flex items-center gap-2 px-3 py-2 text-[12px] pointer-events-none">
+            <label
+              className="relative flex items-stretch border-r-[2px] border-pixel-ink/20 cursor-pointer min-h-[44px]"
+              onClick={(e) => {
+                e.preventDefault();
+                const el = editDateRef.current;
+                if (!el) return;
+                try {
+                  el.showPicker();
+                } catch {
+                  el.focus();
+                  el.click();
+                }
+              }}
+            >
+              <span className="flex items-center gap-2 px-3 py-2 text-[12px] pointer-events-none">
                 <img src="/icon-calendar.png" width={18} height={18} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
                 <span className="pixel-mono">{draft.due_date || 'date'}</span>
-              </div>
+              </span>
               <input
                 ref={editDateRef}
                 type="date"
                 value={draft.due_date}
                 onChange={(e) => setDraft((d) => ({ ...d, due_date: e.target.value }))}
-                className="absolute inset-0 opacity-0 cursor-pointer"
-                style={{ minHeight: '44px' }}
-                tabIndex={0}
-                aria-label="set due date"
+                className="absolute inset-0 w-full h-full opacity-0 pointer-events-none"
+                tabIndex={-1}
+                aria-hidden
               />
-            </div>
+            </label>
             {draft.due_date && (
               <button
                 type="button"
@@ -342,10 +352,10 @@ export function TodoItem({
             )}
             {isAnimatingComplete && (
               <>
-                <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-tl pointer-events-none" aria-hidden />
-                <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-tr pointer-events-none" aria-hidden />
-                <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-bl pointer-events-none" aria-hidden />
-                <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-br pointer-events-none" aria-hidden />
+                <span className="absolute left-1/2 top-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-tl pointer-events-none" aria-hidden />
+                <span className="absolute left-1/2 top-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-tr pointer-events-none" aria-hidden />
+                <span className="absolute left-1/2 top-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-bl pointer-events-none" aria-hidden />
+                <span className="absolute left-1/2 top-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-br pointer-events-none" aria-hidden />
               </>
             )}
           </button>

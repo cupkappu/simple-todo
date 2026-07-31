@@ -134,7 +134,10 @@ input[type="date"] {
   border: 0;
   padding: 0;
   margin: 0;
-  min-width: 9.5rem;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
 }
 input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(15%) sepia(35%) saturate(900%) hue-rotate(220deg) brightness(85%) contrast(95%);
