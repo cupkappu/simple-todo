@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" width="32" height="32">
-  <!-- Blue background -->
-  <rect x="4"  y="4"  width="24" height="24" fill="#5b7cff"/>
-  <!-- White plus (thicker, centered) -->
-  <rect x="14" y="8"  width="4"  height="16" fill="#ffffff"/>
-  <rect x="8"  y="14" width="16" height="4"  fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" width="16" height="16">
+  <!-- Square outline, centered around (16,16), slightly smaller padding -->
+  <rect x="5"  y="5"  width="22" height="2" fill="#1a1736"/>
+  <rect x="5"  y="7"  width="2"  height="18" fill="#1a1736"/>
+  <rect x="25" y="7"  width="2"  height="18" fill="#1a1736"/>
+  <rect x="5"  y="25" width="22" height="2" fill="#1a1736"/>
+  <!-- Plus, centered -->
+  <rect x="14" y="10" width="4"  height="12" fill="#1a1736"/>
+  <rect x="10" y="14" width="12" height="4"  fill="#1a1736"/>
 </svg>
