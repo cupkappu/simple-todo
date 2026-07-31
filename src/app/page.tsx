@@ -70,26 +70,35 @@ export default function HomePage() {
   );
 
   const handleToggle = useCallback(
-    async (id: number, completed: boolean) => {
-      setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: completed ? 1 : 0 } : t)));
-      try {
-        await updateTodoApi(id, { completed });
-        const { stats } = await fetchTodos();
-        setStats(stats);
-      } catch {
-        refresh();
-      }
-      // When completing, pin the id so it stays in the 'pending' filter long
-      // enough for the completion animation to play out before fading out.
+    (id: number, completed: boolean) => {
       if (completed) {
+        // 1) Mark as "animating completion" immediately so the row stays
+        //    visible in 'pending' and the TodoItem plays its animation.
         setCompletingIds(prev => new Set(prev).add(id));
+        // 2) After the click animation finishes, actually commit completed=1.
+        setTimeout(() => {
+          setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: 1 } : t)));
+          updateTodoApi(id, { completed: true })
+            .then(() => fetchTodos())
+            .then(({ stats }) => setStats(stats))
+            .catch(() => refresh());
+        }, 450);
+        // 3) After the fade-out, remove from completingIds so the row
+        //    disappears from the 'pending' filter.
         setTimeout(() => {
           setCompletingIds(prev => {
             const next = new Set(prev);
             next.delete(id);
             return next;
           });
-        }, 900);
+        }, 1100);
+      } else {
+        // Unchecking is instant — no celebration animation.
+        setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: 0 } : t)));
+        updateTodoApi(id, { completed: false })
+          .then(() => fetchTodos())
+          .then(({ stats }) => setStats(stats))
+          .catch(() => refresh());
       }
     },
     [refresh]
@@ -241,6 +250,7 @@ export default function HomePage() {
                   isDragOver={overId === t.id && dragId !== t.id}
                   isNew={isNew}
                   leaving={isLeaving}
+                  isAnimatingComplete={isCompleting}
                 />
               </li>
             );

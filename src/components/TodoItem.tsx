@@ -27,18 +27,18 @@ export function TodoItem({
   isDragging,
   isDragOver,
   isNew,
-  justCompleted,
   leaving,
+  isAnimatingComplete,
 }: {
   todo: Todo;
-  onToggle: (id: number, completed: boolean) => Promise<void>;
+  onToggle: (id: number, completed: boolean) => void | Promise<void>;
   onUpdate: (id: number, patch: Partial<Todo>) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
   isDragging: boolean;
   isDragOver: boolean;
   isNew?: boolean;
-  justCompleted?: boolean;
   leaving?: boolean;
+  isAnimatingComplete?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -48,11 +48,8 @@ export function TodoItem({
     priority: todo.priority,
     due_date: todo.due_date ?? '',
   });
-  const [completing, setCompleting] = useState(false);
-  const [showCheckStroke, setShowCheckStroke] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const editDateRef = useRef<HTMLInputElement>(null);
-  const prevDone = useRef(todo.completed === 1);
 
   useEffect(() => {
     if (editing) titleRef.current?.focus();
@@ -69,23 +66,11 @@ export function TodoItem({
     }
   }, [todo.id, todo.title, todo.notes, todo.priority, todo.due_date, editing]);
 
-  useEffect(() => {
-    const nowDone = todo.completed === 1;
-    if (nowDone && !prevDone.current) {
-      setCompleting(true);
-      setShowCheckStroke(true);
-      const t1 = setTimeout(() => setCompleting(false), 400);
-      const t2 = setTimeout(() => setShowCheckStroke(false), 220);
-      prevDone.current = nowDone;
-      return () => { clearTimeout(t1); clearTimeout(t2); };
-    }
-    prevDone.current = nowDone;
-  }, [todo.completed]);
-
   const done = todo.completed === 1;
   const overdue = isOverdue(todo);
   const dueToday = isDueToday(todo);
-  const showComplete = justCompleted || completing;
+  // While the parent is animating the completion, force the "done" visuals
+  const showDone = done || !!isAnimatingComplete;
 
   async function save() {
     await onUpdate(todo.id, {
@@ -109,8 +94,9 @@ export function TodoItem({
 
   return (
     <div
-      className={`pixel-border-sm bg-white transition-colors duration-100 ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done && !showComplete ? 'opacity-60' : ''} ${isNew ? 'animate-pixel-new-flash' : ''} ${showComplete ? 'animate-pixel-row-pop' : ''} ${leaving ? 'animate-pixel-shake' : ''} hover:translate-x-[2px] transition-transform`}
+      className={`pixel-border-sm bg-white transition-colors duration-100 ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done && !isAnimatingComplete ? 'opacity-60' : ''} ${isNew ? 'animate-pixel-new-flash' : ''} ${isAnimatingComplete ? 'animate-pixel-row-pop' : ''} ${leaving ? 'animate-pixel-shake' : ''} hover:translate-x-[2px] transition-transform`}
     >
+
       {editing ? (
         <div className="flex flex-col">
           {/* title row */}
@@ -205,13 +191,14 @@ export function TodoItem({
         </div>
       ) : (
         <div className="flex items-stretch">
+          {/* checkbox — multi-step click feedback */}
           <button
-            aria-label={done ? 'Mark incomplete' : 'Mark complete'}
+            aria-label={showDone ? 'Mark incomplete' : 'Mark complete'}
             onClick={() => onToggle(todo.id, !done)}
-            className={`group relative shrink-0 w-11 h-auto border-r-[3px] border-pixel-ink flex items-center justify-center transition-colors duration-100 ${done ? 'bg-pixel-green' : 'bg-white hover:bg-pixel-bg'} ${showComplete ? 'animate-pixel-yellow-flash' : ''}`}
+            className={`group relative shrink-0 w-11 h-auto border-r-[3px] border-pixel-ink flex items-center justify-center transition-colors duration-100 ${showDone ? 'bg-pixel-green' : 'bg-white hover:bg-pixel-bg'} ${isAnimatingComplete ? 'animate-pixel-yellow-flash' : ''}`}
           >
             {/* hover preview — faded ✓ appears on hover (empty state only) */}
-            {!done && (
+            {!showDone && (
               <svg
                 viewBox="0 0 24 24"
                 width="22"
@@ -230,16 +217,16 @@ export function TodoItem({
               </svg>
             )}
             {/* Empty-state hollow square */}
-            {!done && (
+            {!showDone && (
               <span className="absolute w-4 h-4 border-[3px] border-pixel-ink bg-white group-hover:opacity-0 transition-opacity duration-100" aria-hidden />
             )}
             {/* Filled state: pixel-perfect ✓ check, drawn via path stroke */}
-            {done && (
+            {showDone && (
               <svg
                 viewBox="0 0 24 24"
                 width="22"
                 height="22"
-                className={`${showComplete ? 'animate-pixel-check-stroke' : ''}`}
+                className={isAnimatingComplete ? 'animate-pixel-check-stroke' : ''}
                 aria-hidden
               >
                 <path
@@ -250,12 +237,12 @@ export function TodoItem({
                   strokeLinecap="square"
                   strokeLinejoin="miter"
                   strokeDasharray="24"
-                  strokeDashoffset={showComplete || showCheckStroke ? '0' : '24'}
+                  strokeDashoffset={isAnimatingComplete ? '0' : '0'}
                 />
               </svg>
             )}
             {/* particle burst — 4 corner pixels when just completed */}
-            {showComplete && (
+            {isAnimatingComplete && (
               <>
                 <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-tl pointer-events-none" aria-hidden />
                 <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-tr pointer-events-none" aria-hidden />
@@ -268,23 +255,23 @@ export function TodoItem({
           {/* priority stripe — vertical color bar (green/yellow/red) */}
           <div className={`relative w-2 shrink-0 bg-pixel-ink/80 overflow-hidden`} aria-hidden>
             <div
-              className={`absolute inset-0 ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${isNew ? 'animate-pixel-stripe-grow origin-bottom' : ''} ${done ? 'opacity-40' : ''}`}
+              className={`absolute inset-0 ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${isNew ? 'animate-pixel-stripe-grow origin-bottom' : ''} ${done && !isAnimatingComplete ? 'opacity-40' : ''}`}
             />
           </div>
-
 
           {/* main content */}
           <div className="flex-1 min-w-0 p-3">
             <div className="flex items-baseline gap-2 flex-wrap">
               <span
-                className={`text-[18px] leading-[1.4] break-words font-bold ${done ? 'line-through' : ''} ${done && !showComplete ? 'text-pixel-ink/60' : ''}`}
+                className={`text-[18px] leading-[1.4] break-words font-bold ${showDone ? 'line-through' : ''} ${done && !isAnimatingComplete ? 'text-pixel-ink/60' : ''}`}
                 style={
-                  done && showComplete
+                  isAnimatingComplete
                     ? {
                         backgroundImage: 'linear-gradient(to right, #1a1736 0%, #1a1736 100%)',
                         backgroundRepeat: 'no-repeat',
                         backgroundPosition: '0 60%',
-                        backgroundSize: showComplete ? '100% 3px' : '0% 3px',
+                        backgroundSize: '0% 3px',
+                        transition: 'background-size 280ms steps(4, end)',
                       }
                     : undefined
                 }
@@ -292,7 +279,7 @@ export function TodoItem({
                 {todo.title}
               </span>
               <span
-                className={`pixel-sm text-[11px] uppercase font-bold tracking-wider px-1.5 py-px ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${PRIORITIES.find(p => p.value === todo.priority)?.text} ${done ? 'opacity-50' : ''} border-2 border-pixel-ink`}
+                className={`pixel-sm text-[11px] uppercase font-bold tracking-wider px-1.5 py-px ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${PRIORITIES.find(p => p.value === todo.priority)?.text} ${done && !isAnimatingComplete ? 'opacity-50' : ''} border-2 border-pixel-ink`}
               >
                 {todo.priority}
               </span>
@@ -303,7 +290,7 @@ export function TodoItem({
                   <span
                     className={`pixel-sm text-[11px] px-1.5 py-px border-2 border-pixel-ink uppercase font-bold ${
                       overdue ? 'bg-pixel-red text-white animate-pixel-blink' : dueToday ? 'bg-pixel-yellow' : 'bg-pixel-bg'
-                    } ${done ? 'opacity-50' : ''}`}
+                    } ${done && !isAnimatingComplete ? 'opacity-50' : ''}`}
                     title={overdue ? 'overdue' : dueToday ? 'due today' : ''}
                   >
                     {overdue ? 'LATE ' : dueToday ? 'TODAY ' : ''}{todo.due_date}
@@ -321,7 +308,7 @@ export function TodoItem({
               </div>
             )}
             {expanded && todo.notes && (
-              <p className={`mt-2 text-[16px] text-pixel-ink/80 break-words whitespace-pre-wrap border-l-[3px] border-pixel-ink/30 pl-2 ${done ? 'line-through' : ''}`}>
+              <p className={`mt-2 text-[16px] text-pixel-ink/80 break-words whitespace-pre-wrap border-l-[3px] border-pixel-ink/30 pl-2 ${showDone ? 'line-through' : ''}`}>
                 {todo.notes}
               </p>
             )}
