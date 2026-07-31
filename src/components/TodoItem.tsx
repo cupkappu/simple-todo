@@ -21,6 +21,8 @@ function isDueToday(todo: Todo): boolean {
 
 type TimeoutId = ReturnType<typeof setTimeout>;
 
+const BTN_H = 'h-[34px]';
+
 function DeleteActions({
   isAnimatingComplete,
   onEdit,
@@ -86,12 +88,12 @@ function DeleteActions({
   return (
     <div
       ref={containerRef}
-      className="relative flex flex-col border-l-[3px] border-pixel-ink shrink-0 min-w-[3.5rem] sm:min-w-[4rem] overflow-hidden"
+      className="relative border-l-[3px] border-pixel-ink shrink-0 min-w-[3.5rem] sm:min-w-[4rem] overflow-hidden self-stretch"
     >
       <div className={`flex flex-col transition-opacity duration-100 ${confirming ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <button
           onClick={onEdit}
-          className="flex-1 min-h-[28px] px-2 sm:px-3 hover:bg-pixel-purple/20 border-b-[2px] border-pixel-ink/30 active:animate-pixel-press flex items-center justify-center"
+          className={`${BTN_H} px-2 sm:px-3 hover:bg-pixel-purple/20 border-b-[2px] border-pixel-ink/30 active:animate-pixel-press flex items-center justify-center`}
           aria-label="Edit"
           title="edit"
           disabled={isAnimatingComplete}
@@ -100,7 +102,7 @@ function DeleteActions({
         </button>
         <button
           onClick={open}
-          className="flex-1 min-h-[28px] px-2 sm:px-3 hover:bg-pixel-pink/30 active:animate-pixel-press flex items-center justify-center"
+          className={`${BTN_H} px-2 sm:px-3 hover:bg-pixel-pink/30 active:animate-pixel-press flex items-center justify-center`}
           aria-label="Delete"
           title="delete"
           disabled={isAnimatingComplete}
@@ -117,7 +119,7 @@ function DeleteActions({
         >
           <button
             onClick={close}
-            className="flex-1 min-h-[28px] px-2 sm:px-3 hover:bg-pixel-red/80 active:animate-pixel-press flex items-center justify-center border-b-[2px] border-pixel-ink/30"
+            className={`${BTN_H} px-2 sm:px-3 hover:bg-pixel-red/80 active:animate-pixel-press flex items-center justify-center border-b-[2px] border-pixel-ink/30`}
             aria-label="Cancel delete"
             title="cancel"
           >
@@ -125,7 +127,7 @@ function DeleteActions({
           </button>
           <button
             onClick={confirm}
-            className="flex-1 min-h-[28px] px-2 sm:px-3 bg-pixel-red/60 hover:bg-white hover:text-pixel-red active:animate-pixel-press flex items-center justify-center"
+            className={`${BTN_H} px-2 sm:px-3 bg-pixel-red/60 hover:bg-white hover:text-pixel-red active:animate-pixel-press flex items-center justify-center`}
             aria-label="Confirm delete"
             title="confirm delete"
           >
@@ -288,6 +290,7 @@ export function TodoItem({
                 className="absolute inset-0 opacity-0 cursor-pointer"
                 style={{ minHeight: '44px' }}
                 tabIndex={0}
+                aria-label="set due date"
               />
             </div>
             {draft.due_date && (
@@ -312,13 +315,12 @@ export function TodoItem({
         </div>
       ) : (
         <div className="flex items-stretch">
-          {/* checkbox — multi-step click feedback */}
+          {/* checkbox */}
           <button
             aria-label={showDone ? 'Mark incomplete' : 'Mark complete'}
             onClick={() => onToggle(todo.id, !done)}
             className={`group relative shrink-0 w-11 h-auto border-r-[3px] border-pixel-ink flex items-center justify-center transition-colors duration-100 ${showDone ? 'bg-pixel-green' : 'bg-white hover:bg-pixel-bg'} ${isAnimatingComplete ? 'animate-pixel-yellow-flash' : ''}`}
           >
-            {/* hover preview — faded ✓ appears on hover (empty state only) */}
             {!showDone && (
               <svg
                 viewBox="0 0 24 24"
@@ -327,42 +329,17 @@ export function TodoItem({
                 className="opacity-0 group-hover:opacity-30 transition-opacity duration-100 pointer-events-none"
                 aria-hidden
               >
-                <path
-                  d="M4 13 L9 18 L20 6"
-                  fill="none"
-                  stroke="#1a1736"
-                  strokeWidth="4"
-                  strokeLinecap="square"
-                  strokeLinejoin="miter"
-                />
+                <path d="M4 13 L9 18 L20 6" fill="none" stroke="#1a1736" strokeWidth="4" strokeLinecap="square" strokeLinejoin="miter" />
               </svg>
             )}
-            {/* Empty-state hollow square */}
             {!showDone && (
               <span className="absolute w-4 h-4 border-[3px] border-pixel-ink bg-white group-hover:opacity-0 transition-opacity duration-100" aria-hidden />
             )}
-            {/* Filled state: pixel-perfect ✓ check, drawn via path stroke */}
             {showDone && (
-              <svg
-                viewBox="0 0 24 24"
-                width="22"
-                height="22"
-                className={isAnimatingComplete ? 'animate-pixel-check-stroke' : ''}
-                aria-hidden
-              >
-                <path
-                  d="M4 13 L9 18 L20 6"
-                  fill="none"
-                  stroke="#1a1736"
-                  strokeWidth="4"
-                  strokeLinecap="square"
-                  strokeLinejoin="miter"
-                  strokeDasharray="24"
-                  strokeDashoffset={isAnimatingComplete ? '0' : '0'}
-                />
+              <svg viewBox="0 0 24 24" width="22" height="22" className={isAnimatingComplete ? 'animate-pixel-check-stroke' : ''} aria-hidden>
+                <path d="M4 13 L9 18 L20 6" fill="none" stroke="#1a1736" strokeWidth="4" strokeLinecap="square" strokeLinejoin="miter" strokeDasharray="24" strokeDashoffset={isAnimatingComplete ? '0' : '0'} />
               </svg>
             )}
-            {/* particle burst — 4 corner pixels when just completed */}
             {isAnimatingComplete && (
               <>
                 <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-tl pointer-events-none" aria-hidden />
@@ -373,11 +350,9 @@ export function TodoItem({
             )}
           </button>
 
-          {/* priority stripe — vertical color bar (green/yellow/red) */}
+          {/* priority stripe */}
           <div className={`relative w-2 shrink-0 bg-pixel-ink/80 overflow-hidden`} aria-hidden>
-            <div
-              className={`absolute inset-0 ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${isNew ? 'animate-pixel-stripe-grow origin-bottom' : ''} ${done && !isAnimatingComplete ? 'opacity-40' : ''}`}
-            />
+            <div className={`absolute inset-0 ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${isNew ? 'animate-pixel-stripe-grow origin-bottom' : ''} ${done && !isAnimatingComplete ? 'opacity-40' : ''}`} />
           </div>
 
           {/* main content */}
@@ -399,9 +374,7 @@ export function TodoItem({
               >
                 {todo.title}
               </span>
-              <span
-                className={`pixel-sm text-[11px] uppercase font-bold tracking-wider px-1.5 py-px ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${PRIORITIES.find(p => p.value === todo.priority)?.text} ${done && !isAnimatingComplete ? 'opacity-50' : ''} border-2 border-pixel-ink`}
-              >
+              <span className={`pixel-sm text-[11px] uppercase font-bold tracking-wider px-1.5 py-px ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${PRIORITIES.find(p => p.value === todo.priority)?.text} ${done && !isAnimatingComplete ? 'opacity-50' : ''} border-2 border-pixel-ink`}>
                 {todo.priority}
               </span>
             </div>
