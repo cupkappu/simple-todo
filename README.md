@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/_media/logo.png" alt="Simple Todo logo" width="128" height="128" />
+
 # Simple Todo
 
 **A pixel-art todo list that fits in a single Docker container.**
