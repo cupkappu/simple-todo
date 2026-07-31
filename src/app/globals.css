@@ -2,35 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Fusion Pixel Font 12px proportional (TakWolf/fusion-pixel-font v2026.07.20)
+ * https://github.com/TakWolf/fusion-pixel-font
+ * Licensed under SIL OFL 1.1.
+ *
+ * 5 woff2 subsets split by script so the browser only fetches what's needed:
+ *   - latin       (English, digits, symbols)
+ *   - zh_hans     (Simplified Chinese)
+ *   - zh_hant     (Traditional Chinese)
+ *   - ja          (Japanese)
+ *   - ko          (Korean)
+ *
+ * The `unicode-range` descriptor on each @font-face tells the browser which
+ * glyphs the subset contains; CSS automatically picks the right face per char.
+ */
+
 @font-face {
-  font-family: 'Galmuri';
-  src: url('/fonts/Galmuri11.ttf') format('truetype');
+  font-family: 'FusionPixel';
+  src: url('/fonts/fusion-pixel-12px-proportional-latin.ttf.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
+  unicode-range: U+0020-007F, U+00A0-00FF, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+2150-218F, U+2190-21FF, U+2200-22FF, U+2300-23FF, U+2500-257F, U+2580-259F, U+25A0-25FF, U+2600-26FF, U+2700-27BF, U+3000-303F, U+FE30-FE4F, U+FE50-FE6F, U+FF00-FFEF, U+FFE6-FFFF;
 }
+
 @font-face {
-  font-family: 'Galmuri';
-  src: url('/fonts/Galmuri9.ttf') format('truetype');
-  font-weight: 300;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Galmuri Mono';
-  src: url('/fonts/GalmuriMono7.ttf') format('truetype');
+  font-family: 'FusionPixel';
+  src: url('/fonts/fusion-pixel-12px-proportional-zh_hans.ttf.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
+  unicode-range: U+4E00-9FFF, U+3000-303F, U+FF00-FFEF, U+3001-3002, U+2014, U+201C, U+201D, U+2018, U+2019, U+2026, U+3010, U+3011;
+}
+
+@font-face {
+  font-family: 'FusionPixel';
+  src: url('/fonts/fusion-pixel-12px-proportional-zh_hant.ttf.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+3400-4DBF, U+20000-2A6DF, U+F900-FAFF, U+2F800-2FA1F;
+}
+
+@font-face {
+  font-family: 'FusionPixel';
+  src: url('/fonts/fusion-pixel-12px-proportional-ja.ttf.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+3040-309F, U+30A0-30FF, U+31F0-31FF;
+}
+
+@font-face {
+  font-family: 'FusionPixel';
+  src: url('/fonts/fusion-pixel-12px-proportional-ko.ttf.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+AC00-D7AF, U+1100-11FF, U+3130-318F;
 }
 
 :root {
   --grid: 24px;
-  --cell: 22px;        /* galmuri11 cell height */
-  --row: 1.55;         /* leading */
+  --row: 1.55;
 }
 
 html, body {
   background: #f4f1ff;
   color: #1a1736;
-  font-family: 'Galmuri', ui-monospace, monospace;
+  font-family: 'FusionPixel', ui-monospace, monospace;
   font-size: 18px;
   line-height: var(--row);
   letter-spacing: 0;
@@ -46,13 +82,12 @@ body {
   min-height: 100vh;
 }
 
-/* pixel font: never antialias */
 canvas, img, input, button, select, textarea { image-rendering: pixelated; }
 input, button, select, textarea { font-family: inherit; }
 
-.pixel-title { font-family: 'Galmuri', monospace; font-weight: 400; letter-spacing: 0.5px; }
-.pixel-sm    { font-family: 'Galmuri', monospace; font-weight: 300; }
-.pixel-mono  { font-family: 'Galmuri Mono', monospace; }
+.pixel-title { font-family: 'FusionPixel', monospace; font-weight: 400; letter-spacing: 0.5px; }
+.pixel-sm    { font-family: 'FusionPixel', monospace; font-weight: 400; }
+.pixel-mono  { font-family: 'FusionPixel', monospace; font-feature-settings: 'tnum'; }
 
 .pixel-border {
   border: 3px solid #1a1736;
@@ -69,7 +104,7 @@ input, button, select, textarea { font-family: inherit; }
   box-shadow: 4px 4px 0 0 #1a1736;
   background: #fff;
   transition: transform 80ms ease, box-shadow 80ms ease;
-  font-family: 'Galmuri', monospace;
+  font-family: 'FusionPixel', monospace;
   user-select: none;
 }
 .pixel-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 #1a1736; }
@@ -81,7 +116,7 @@ input, button, select, textarea { font-family: inherit; }
   background: #fff;
   box-shadow: 4px 4px 0 0 #1a1736;
   padding: 10px 12px;
-  font-family: 'Galmuri', monospace;
+  font-family: 'FusionPixel', monospace;
   font-size: 18px;
   line-height: var(--row);
   outline: none;
@@ -92,7 +127,7 @@ input, button, select, textarea { font-family: inherit; }
 
 /* native date input visual override — strip chrome */
 input[type="date"] {
-  font-family: 'Galmuri Mono', monospace;
+  font-family: 'FusionPixel', monospace;
   font-size: 16px;
   color: #1a1736;
   background: #fff;

@@ -99,7 +99,6 @@ export default function HomePage() {
     async (id: number) => {
       const target = todos.find(t => t.id === id);
       if (!target) return;
-      // mark as leaving, wait for animation, then remove
       setLeavingIds(prev => new Set(prev).add(id));
       setTimeout(async () => {
         setLeavingIds(prev => {
@@ -125,14 +124,12 @@ export default function HomePage() {
     [todos, refresh]
   );
 
-
   const visible = useMemo(() => {
     if (filter === 'pending') return todos.filter((t) => t.completed === 0);
     if (filter === 'done') return todos.filter((t) => t.completed === 1);
     return todos;
   }, [todos, filter]);
 
-  // When filter changes, animate the list again
   function changeFilter(f: Filter) {
     setFilter(f);
     setFilterKey(k => k + 1);
@@ -202,13 +199,15 @@ export default function HomePage() {
                   if (sourceId === t.id) return;
                   const active = todos.filter((x) => x.completed === 0);
                   const done = todos.filter((x) => x.completed === 1);
-                  let sIdx = active.findIndex((x) => x.id === sourceId);
-                  let tIdx = active.findIndex((x) => x.id === t.id);
+                  const sIdx = active.findIndex((x) => x.id === sourceId);
+                  const tIdx = active.findIndex((x) => x.id === t.id);
                   if (sIdx < 0 || tIdx < 0) return;
                   const next = active.slice();
                   const [moved] = next.splice(sIdx, 1);
-                  // Adjust target index if source was removed from before target
-                  tIdx = sIdx < tIdx ? tIdx - 1 : tIdx;
+                  // Drop ON item t = place moved at t's original position (push t down).
+                  // After splicing source out, items after sIdx shift left by 1.
+                  // The original tIdx is already the correct insertion point in
+                  // both dragging-up and dragging-down directions.
                   next.splice(tIdx, 0, moved);
                   setTodos([...next, ...done]);
                   reorderTodosApi(next.map((x) => x.id)).then(() => {}).catch(() => refresh());
