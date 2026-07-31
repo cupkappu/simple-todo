@@ -2,13 +2,15 @@
 
 # SIMPLE TODO
 
-> 极简像素风 Todo Web App
+> A minimal pixel-art Todo web app.
 
-- 单一列表 · 优先级 · 截止日期
-- 拖拽排序 · 过滤 · 粒子动效
-- 行级隔离 · PWA 可安装
+- Single list · Priority · Due dates
+- Drag to reorder · Filter · Particle effects
+- Per-user isolation · Trusted-header SSO
+- Markdown notes with GFM task lists
 
-[快速开始](guide.md)
-[API 文档](api/overview.md)
+[Get Started](guide.md)
+[API Docs](api/overview.md)
+[中文文档](README.zh.md)
 
 <!-- ![color](#f4f1ff) -->

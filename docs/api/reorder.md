@@ -1,24 +1,27 @@
-# Reorder 端点
+> [English](reorder.md) | [中文](reorder.zh.md)
+
+# Reorder endpoint
 
 ## POST `/api/todos/reorder`
 
-批量重设排序位置（仅限当前用户的 todo）。
+Bulk reset the sort positions of the current user's todos.
 
-**请求体**:
+**Request body**:
 
 ```json
 { "ids": [3, 1, 2] }
 ```
 
-`ids` 为当前用户全部（未完成）todo 的新顺序，按数组顺序赋予 `position` 0..n-1。
+`ids` is the new order of all (typically pending) todos owned by the current
+user. Each entry is assigned `position` 0..n-1 in array order.
 
-**200 响应**: `{"ok":true}`
+**200 response**: `{"ok":true}`
 
-**错误**:
+**Errors**:
 
-| HTTP | body | 触发 |
-|---|---|---|
-| 400 | `{"error":"invalid_json"}` | JSON 解析失败 |
-| 400 | `{"error":"invalid_body"}` | body 不是对象 |
-| 400 | `{"error":"invalid_ids"}` | `ids` 不是整数数组 |
-| 401 | `{"error":"unauthenticated"}` | 未认证 |
+| HTTP | Body                       | Trigger                              |
+| ---- | -------------------------- | ------------------------------------ |
+| 400  | `{"error":"invalid_json"}` | Body is not valid JSON.              |
+| 400  | `{"error":"invalid_body"}` | Body is not an object.               |
+| 400  | `{"error":"invalid_ids"}`  | `ids` is not an array of integers.   |
+| 401  | `{"error":"unauthenticated"}` | Not authenticated.               |

@@ -1,78 +1,82 @@
-# API 概览
+> [English](overview.md) | [中文](overview.zh.md)
 
-Base URL: `http://<host>:<port>`（容器内 `http://localhost:3000`）
+# API Overview
 
-## 认证
+Base URL: `http://<host>:<port>` (inside the container: `http://localhost:3000`)
 
-所有 `/api/*` 端点都需要身份。身份从可信代理注入的 `Remote-User` 请求头读取：
+## Authentication
+
+All `/api/*` endpoints require authentication. Identity is read from the
+`Remote-User` header injected by your trusted reverse proxy:
 
 ```
 Remote-User: <username>
 ```
 
-- 用户名规则：`/^[A-Za-z0-9_.\-@]{1,64}$/`
-- **行级隔离**：每个用户只能看到/操作自己 `owner` 的 todo
-- 环境变量：
-  - `TRUST_PROXY_AUTH=1` — 生产必需，启用 header 信任；未设置时回退单用户模式
-  - `DEV_USER` — 单用户模式下的用户名（默认 `dev`）
+- Username rule: `/^[A-Za-z0-9_.\-@]{1,64}$/`
+- **Per-user isolation**: each user can only see and operate their own todos.
+- Environment variables:
+  - `TRUST_PROXY_AUTH=1` — required in production; enables header trust. When
+    unset, the app falls back to single-user dev mode.
+  - `DEV_USER` — username in single-user mode (default `dev`).
 
-### 认证错误
+### Auth errors
 
-| 场景 | HTTP | body |
-|---|---|---|
-| 缺少 `Remote-User`（且 `TRUST_PROXY_AUTH=1`） | 401 | `{"error":"unauthenticated"}` |
+| Scenario                                                            | HTTP | Body                          |
+| ------------------------------------------------------------------- | ---- | ----------------------------- |
+| Missing `Remote-User` (and `TRUST_PROXY_AUTH=1`)                    | 401  | `{"error":"unauthenticated"}` |
 
-## 数据模型
+## Data model
 
 ### Todo
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `id` | number | 自增主键 |
-| `owner` | string | 所属用户（由 `Remote-User` 决定，不可通过 API 修改） |
-| `title` | string | 标题，必填，≤200 字符 |
-| `notes` | string \| null | 备注，≤5000 字符 |
-| `priority` | `"low"` \| `"medium"` \| `"high"` | 优先级，默认 `"medium"` |
-| `due_date` | string \| null | 截止日期，格式 `YYYY-MM-DD` |
-| `completed` | 0 \| 1 | 完成状态（API 接受 boolean，响应为 0/1） |
-| `position` | number | 排序位置（reorder 用） |
-| `created_at` | string | 创建时间（UTC, `YYYY-MM-DD HH:MM:SS`） |
-| `updated_at` | string | 更新时间 |
+| Field        | Type                                  | Description                                                                 |
+| ------------ | ------------------------------------- | --------------------------------------------------------------------------- |
+| `id`         | number                                | Auto-incrementing primary key.                                              |
+| `owner`      | string                                | Owning user (derived from `Remote-User`; not settable via the API).         |
+| `title`      | string                                | Title. Required, ≤ 200 chars.                                               |
+| `notes`      | string \| null                        | Notes. ≤ 5000 chars. Supports Markdown with GFM task lists.                 |
+| `priority`   | `"low"` \| `"medium"` \| `"high"`     | Priority. Default `"medium"`.                                               |
+| `due_date`   | string \| null                        | Due date. `YYYY-MM-DD`.                                                     |
+| `completed`  | 0 \| 1                                | Completion state (API accepts boolean, response uses 0/1).                  |
+| `position`   | number                                | Sort position (used by reorder).                                            |
+| `created_at` | string                                | Creation time (UTC, `YYYY-MM-DD HH:MM:SS`).                                 |
+| `updated_at` | string                                | Last update time.                                                           |
 
 ### Stats
 
-| 字段 | 类型 |
-|---|---|
-| `total` | number |
-| `done` | number |
+| Field     | Type   |
+| --------- | ------ |
+| `total`   | number |
+| `done`    | number |
 | `pending` | number |
 
-## 通用错误格式
+## Error format
 
-所有错误响应统一为：
+All error responses share this shape:
 
 ```json
-{ "error": "<机器可读的错误码>" }
+{ "error": "<machine-readable code>" }
 ```
 
-| HTTP | error code | 说明 |
-|---|---|---|
-| 400 | `invalid_json` / `invalid_body` / `invalid_id` / `invalid_ids` / `title_required` | 请求参数问题 |
-| 401 | `unauthenticated` | 缺少/无效 `Remote-User` |
-| 404 | `not_found` | 资源不存在或非本用户所有 |
-| 500 | 内部错误信息 | 未捕获异常 |
+| HTTP | Error code                                                                  | Meaning                                |
+| ---- | --------------------------------------------------------------------------- | -------------------------------------- |
+| 400  | `invalid_json` / `invalid_body` / `invalid_id` / `invalid_ids` / `title_required` | Bad request parameters            |
+| 401  | `unauthenticated`                                                           | Missing or invalid `Remote-User`       |
+| 404  | `not_found`                                                                 | Resource does not exist or is not owned by the caller |
+| 500  | internal error message                                                      | Uncaught exception                     |
 
-> 越权访问其他用户的 todo 返回 **404** 而非 403（不泄露资源存在性）。
+> Cross-owner access returns **404** rather than 403 (no existence leak).
 
-## 端点一览
+## Endpoint summary
 
-| 方法 | 路径 | 说明 |
-|---|---|---|
-| GET | `/api/todos` | 列出当前用户 todo + 统计 |
-| POST | `/api/todos` | 创建 todo |
-| GET | `/api/todos/:id` | 获取单个 todo |
-| PUT | `/api/todos/:id` | 部分更新 |
-| DELETE | `/api/todos/:id` | 删除 |
-| POST | `/api/todos/reorder` | 批量重设排序 |
+| Method | Path                  | Description                  |
+| ------ | --------------------- | ---------------------------- |
+| GET    | `/api/todos`          | List current user's todos + stats |
+| POST   | `/api/todos`          | Create a todo                |
+| GET    | `/api/todos/:id`      | Get a single todo            |
+| PUT    | `/api/todos/:id`      | Partial update               |
+| DELETE | `/api/todos/:id`      | Delete                       |
+| POST   | `/api/todos/reorder`  | Bulk update sort positions   |
 
-→ 详见 [Todos 端点](todos.md) 和 [Reorder 端点](reorder.md)
+→ See [Todos endpoint](todos.md) and [Reorder endpoint](reorder.md).

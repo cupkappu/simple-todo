@@ -1,10 +1,13 @@
-# Todos 端点
+> [English](todos.md) | [中文](todos.zh.md)
+
+# Todos endpoint
 
 ## GET `/api/todos`
 
-列出当前用户的全部 todo（按 `completed ASC, position ASC, id ASC` 排序）+ 统计。
+List all of the current user's todos (sorted `completed ASC, position ASC, id ASC`)
+plus aggregate stats.
 
-**200 响应**:
+**200 response**:
 
 ```json
 {
@@ -28,53 +31,55 @@
 
 ## POST `/api/todos`
 
-创建 todo。
+Create a todo.
 
-**请求体**（JSON）:
+**Request body** (JSON):
 
-| 字段 | 必填 | 类型 | 说明 |
-|---|---|---|---|
-| `title` | ✓ | string | ≤200 字符，非空白 |
-| `notes` | | string \| null | ≤5000 字符 |
-| `priority` | | `"low"` \| `"medium"` \| `"high"` | 默认 `"medium"` |
-| `due_date` | | string \| null | `YYYY-MM-DD` |
+| Field      | Required | Type                                  | Description                                  |
+| ---------- | -------- | ------------------------------------- | -------------------------------------------- |
+| `title`    | ✓        | string                                | ≤ 200 chars, non-whitespace.                 |
+| `notes`    |          | string \| null                        | ≤ 5000 chars. Markdown with GFM task lists.  |
+| `priority` |          | `"low"` \| `"medium"` \| `"high"`     | Default `"medium"`.                          |
+| `due_date` |          | string \| null                        | `YYYY-MM-DD`.                                |
 
-**201 响应**: 创建的完整 Todo 对象（含 `owner`、`position`、时间戳）。
+**201 response**: the full Todo object (including `owner`, `position`, and
+timestamps).
 
-**错误**:
+**Errors**:
 
-| HTTP | body | 触发 |
-|---|---|---|
-| 400 | `{"error":"invalid_json"}` | JSON 解析失败 |
-| 400 | `{"error":"invalid_body"}` | body 不是对象 |
-| 400 | `{"error":"title_required"}` | title 缺失/空白 |
-| 401 | `{"error":"unauthenticated"}` | 未认证 |
+| HTTP | Body                       | Trigger                              |
+| ---- | -------------------------- | ------------------------------------ |
+| 400  | `{"error":"invalid_json"}` | Body is not valid JSON.              |
+| 400  | `{"error":"invalid_body"}` | Body is not an object.               |
+| 400  | `{"error":"title_required"}` | `title` missing or blank.          |
+| 401  | `{"error":"unauthenticated"}` | Not authenticated.               |
 
 ## GET `/api/todos/:id`
 
-**200 响应**: 单个 Todo。
-**错误**: `400 invalid_id`（id 非法）、`404 not_found`（不存在或**不属于当前用户**）、`401`。
+**200 response**: a single Todo.
+**Errors**: `400 invalid_id` (bad id), `404 not_found` (missing or **not owned
+by the caller**), `401`.
 
 ## PUT `/api/todos/:id`
 
-部分更新（只更新请求中包含的字段）。
+Partial update. Only the fields present in the body are touched.
 
-**请求体**（JSON，全部可选）:
+**Request body** (JSON, all fields optional):
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `title` | string | ≤200 字符 |
-| `notes` | string \| null | ≤5000 字符；传 `null` 清空 |
-| `priority` | `"low"` \| `"medium"` \| `"high"` | |
-| `due_date` | string \| null | `YYYY-MM-DD`；传 `null` 清空 |
-| `completed` | boolean | 完成/取消完成 |
+| Field      | Type                                  | Description                                  |
+| ---------- | ------------------------------------- | -------------------------------------------- |
+| `title`    | string                                | ≤ 200 chars.                                 |
+| `notes`    | string \| null                        | ≤ 5000 chars. `null` clears the field.       |
+| `priority` | `"low"` \| `"medium"` \| `"high"`     |                                              |
+| `due_date` | string \| null                        | `YYYY-MM-DD`. `null` clears the field.       |
+| `completed`| boolean                               | Mark complete or incomplete.                 |
 
-**200 响应**: 更新后的完整 Todo。
-**错误**: `400`、`404 not_found`（不存在或非本用户）、`401`。
+**200 response**: the updated full Todo.
+**Errors**: `400`, `404 not_found` (missing or not owned), `401`.
 
-> 越权访问其他用户的 todo 返回 **404** 而非 403（不泄露资源存在性）。
+> Cross-owner access returns **404** rather than 403 (no existence leak).
 
 ## DELETE `/api/todos/:id`
 
-**200 响应**: `{"ok":true}`
-**错误**: `400 invalid_id`、`404 not_found`（不存在或非本用户）、`401`。
+**200 response**: `{"ok":true}`
+**Errors**: `400 invalid_id`, `404 not_found` (missing or not owned), `401`.

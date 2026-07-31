@@ -1,12 +1,14 @@
 # Simple Todo
-> 一个极简像素风 Todo Web App
 
-- 单一列表 · 优先级 · 截止日期
-- 拖拽排序 · 过滤 · PWA 可安装
-- 行级隔离 · Trusted-header SSO
+> A minimal pixel-art Todo web app.
 
-[快速开始](#/guide)
-[GitHub](https://github.com/)
+- Single list · Priority · Due dates
+- Drag to reorder · Filter · PWA installable
+- Per-user isolation · Trusted-header SSO
+
+[Get Started](guide.md)
+[GitHub](https://github.com/cupkappu/simple-todo)
+[中文](README.zh.md)
 
 ![color](#f4f1ff)
 

@@ -1,48 +1,56 @@
-# 快速开始
+> [English](guide.md) | [中文](guide.zh.md)
 
-## 本地开发
+# Quick Start
+
+## Local development
 
 ```bash
 npm install
 npm run dev          # http://localhost:3001
 ```
 
-无反向代理时，认证回退到单用户模式：用户名为 `dev`（可用 `DEV_USER` 环境变量覆盖）。
+Without a reverse proxy, authentication falls back to single-user mode with
+username `dev` (override via the `DEV_USER` environment variable).
 
-## 生产构建
+## Production build
 
 ```bash
-npm run build        # 产出 .next/standalone
+npm run build        # outputs to .next/standalone
 node .next/standalone/server.js
-# 覆盖端口：PORT=3001 node .next/standalone/server.js
+# Override the port:  PORT=3001 node .next/standalone/server.js
 ```
 
-## Docker 部署
+## Docker deployment
 
 ```bash
 docker compose up -d --build
 # http://localhost:3001
 ```
 
-compose 文件将 host `3001` 映射到容器 `3000`（本机 3000 被占用）。改端口编辑 `docker-compose.yml`。
+The compose file maps host `3001` to container `3000` (host 3000 is often
+taken). Edit `docker-compose.yml` to change the port.
 
-数据库持久化在 `todo-data` named volume，挂载到 `/app/data`。
+The database is persisted in the `todo-data` named volume, mounted at
+`/app/data` inside the container.
 
-### 环境变量
+### Environment variables
 
-| 变量 | 必填 | 默认 | 说明 |
-|---|---|---|---|
-| `TRUST_PROXY_AUTH` | 生产必填 | — | 设为 `1` 才信任 `Remote-User` 请求头 |
-| `DEV_USER` | 否 | `dev` | 单用户模式下的用户名 |
-| `DB_PATH` | 否 | `./data/todo.db` | SQLite 文件路径 |
-| `LEGACY_OWNER` | 否 | — | 首次迁移时把旧数据（owner 为空）归到指定用户 |
+| Variable          | Required | Default          | Description                                                                                       |
+| ----------------- | -------- | ---------------- | ------------------------------------------------------------------------------------------------- |
+| `TRUST_PROXY_AUTH`| prod     | —                | Set to `1` to trust the `Remote-User` header from your reverse proxy.                             |
+| `DEV_USER`        | no       | `dev`            | Username used in single-user (no-proxy) dev mode.                                                 |
+| `DB_PATH`         | no       | `./data/todo.db` | SQLite file path. The parent directory is created if missing.                                     |
+| `LEGACY_OWNER`    | no       | —                | On first boot, assign any pre-migration rows (owner = `''`) to this user.                       |
+| `PORT`            | no       | `3000`           | Override the listen port inside the container.                                                    |
 
-## 反向代理配置（Authelia）
+## Reverse proxy (Authelia)
 
-后端信任代理注入的 `Remote-User` 请求头，nginx 需原样转发：
+The backend trusts the `Remote-User` header injected by your proxy. Forward it
+verbatim in nginx:
 
 ```nginx
 proxy_set_header Remote-User $remote_user;
 ```
 
-Authelia 默认注入该头。未登录用户会被重定向到登录页。
+Authelia injects this header by default. Unauthenticated users are redirected
+to the login page.

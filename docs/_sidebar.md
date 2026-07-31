@@ -1,6 +1,6 @@
-- [🏠 首页](README.md)
-- [🚀 快速开始](guide.md)
-- **API 参考**
-  - [概览](api/overview.md)
-  - [Todos 端点](api/todos.md)
-  - [Reorder 端点](api/reorder.md)
+- [🏠 Home](README.md)
+- [🚀 Quick Start](guide.md)
+- **API Reference**
+  - [Overview](api/overview.md)
+  - [Todos endpoint](api/todos.md)
+  - [Reorder endpoint](api/reorder.md)
