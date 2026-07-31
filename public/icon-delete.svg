@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" width="16" height="16">
+  <!-- Handle (top knob) -->
+  <rect x="12" y="2"  width="8"  height="2" fill="#1a1736"/>
+  <!-- Lid bar -->
+  <rect x="4"  y="6"  width="24" height="3" fill="#1a1736"/>
+  <!-- Body: trapezoid-ish can (wider at top, narrower at bottom) -->
+  <!-- Left wall -->
+  <rect x="6"  y="9"  width="2"  height="18" fill="#1a1736"/>
+  <!-- Right wall -->
+  <rect x="24" y="9"  width="2"  height="18" fill="#1a1736"/>
+  <!-- Bottom -->
+  <rect x="6"  y="27" width="20" height="2" fill="#1a1736"/>
+  <!-- Top edge (lid bottom) -->
+  <rect x="8"  y="9"  width="16" height="2" fill="#1a1736"/>
+  <!-- Vertical stripes (white cut-outs for trash can texture) -->
+  <rect x="11" y="12" width="2" height="13" fill="#ffffff"/>
+  <rect x="15" y="12" width="2" height="13" fill="#ffffff"/>
+  <rect x="19" y="12" width="2" height="13" fill="#ffffff"/>
+</svg>

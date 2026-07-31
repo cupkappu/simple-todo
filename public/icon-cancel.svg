@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" width="16" height="16">
+  <!-- Outer circle (16x16 radius) using rect stair-step -->
+  <!-- top -->
+  <rect x="11" y="2"  width="10" height="2" fill="#1a1736"/>
+  <!-- top corners -->
+  <rect x="8"  y="4"  width="3"  height="2" fill="#1a1736"/>
+  <rect x="21" y="4"  width="3"  height="2" fill="#1a1736"/>
+  <!-- upper sides -->
+  <rect x="6"  y="6"  width="2"  height="4" fill="#1a1736"/>
+  <rect x="24" y="6"  width="2"  height="4" fill="#1a1736"/>
+  <!-- middle sides -->
+  <rect x="4"  y="10" width="2"  height="12" fill="#1a1736"/>
+  <rect x="26" y="10" width="2"  height="12" fill="#1a1736"/>
+  <!-- lower corners -->
+  <rect x="6"  y="22" width="2"  height="4" fill="#1a1736"/>
+  <rect x="24" y="22" width="2"  height="4" fill="#1a1736"/>
+  <!-- bottom corners -->
+  <rect x="8"  y="26" width="3"  height="2" fill="#1a1736"/>
+  <rect x="21" y="26" width="3"  height="2" fill="#1a1736"/>
+  <!-- bottom -->
+  <rect x="11" y="28" width="10" height="2" fill="#1a1736"/>
+  <!-- X mark (diagonal stair-step) -->
+  <!-- top-left to center: (10,10) -> (16,16) -->
+  <rect x="10" y="10" width="2" height="2" fill="#1a1736"/>
+  <rect x="12" y="12" width="2" height="2" fill="#1a1736"/>
+  <rect x="14" y="14" width="2" height="2" fill="#1a1736"/>
+  <!-- top-right to center: (22,10) -> (16,16) -->
+  <rect x="20" y="10" width="2" height="2" fill="#1a1736"/>
+  <rect x="18" y="12" width="2" height="2" fill="#1a1736"/>
+  <!-- bottom-left to center: (10,22) -> (16,16) -->
+  <rect x="18" y="18" width="2" height="2" fill="#1a1736"/>
+  <rect x="20" y="20" width="2" height="2" fill="#1a1736"/>
+  <rect x="22" y="22" width="2" height="2" fill="#1a1736"/>
+  <!-- bottom-right to center: (22,22) -> (16,16) -->
+  <rect x="10" y="22" width="2" height="2" fill="#1a1736"/>
+  <rect x="12" y="20" width="2" height="2" fill="#1a1736"/>
+</svg>

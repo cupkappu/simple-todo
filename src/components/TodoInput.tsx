@@ -58,9 +58,10 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
           type="submit"
           disabled={busy || !title.trim()}
           aria-label="add todo"
+          title="add"
           className={`pixel-btn !border-0 !border-l-[3px] !border-pixel-ink !shadow-none !rounded-none !bg-pixel-blue hover:!bg-pixel-blue-deep text-white px-5 sm:px-7 disabled:!bg-pixel-mute/40 disabled:opacity-100 ${submitBounce ? 'animate-pixel-submit' : ''}`}
         >
-          <span className="text-[22px] leading-none font-bold inline-block">+</span>
+          <img src="/icon-plus.png" width={22} height={22} alt="" className="inline-block" style={{ imageRendering: 'pixelated' }} />
         </button>
       </div>
 
@@ -83,7 +84,7 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
         </div>
         <div className="relative flex items-stretch border-l-[3px] border-pixel-ink">
           <div className="flex items-center gap-2 px-3 py-2 text-[12px] pointer-events-none">
-            <img src="/icon-calendar.svg" width={16} height={16} alt="" className="shrink-0" />
+            <img src="/icon-calendar.png" width={20} height={20} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
             <span className="pixel-mono">{due || 'date'}</span>
           </div>
           <input
@@ -94,6 +95,7 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
             className="absolute inset-0 opacity-0 cursor-pointer"
             style={{ minHeight: '44px' }}
             tabIndex={0}
+            aria-label="set due date"
           />
         </div>
         {due && (
@@ -111,9 +113,11 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
           type="button"
           onClick={() => setShowNotes((v) => !v)}
           aria-expanded={showNotes}
-          className={`px-3 py-2 text-[12px] border-l-[3px] border-pixel-ink ml-auto ${showNotes ? 'bg-pixel-purple/20' : 'text-pixel-ink/60 hover:bg-pixel-purple/10'}`}
+          aria-label="toggle notes"
+          className={`flex items-center gap-2 px-3 py-2 text-[12px] border-l-[3px] border-pixel-ink ml-auto ${showNotes ? 'bg-pixel-purple/20' : 'text-pixel-ink/60 hover:bg-pixel-purple/10'}`}
         >
-          {showNotes ? '▾ notes' : '✏ notes'}
+          <img src="/icon-edit.png" width={18} height={18} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
+          <span>notes</span>
         </button>
       </div>
 

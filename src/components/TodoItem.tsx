@@ -19,6 +19,124 @@ function isDueToday(todo: Todo): boolean {
   return !!todo.due_date && todo.due_date === todayStr() && todo.completed === 0;
 }
 
+type TimeoutId = ReturnType<typeof setTimeout>;
+
+function DeleteActions({
+  isAnimatingComplete,
+  onEdit,
+  onConfirm,
+}: {
+  isAnimatingComplete: boolean;
+  onEdit: () => void;
+  onConfirm: () => void;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  const timeoutRef = useRef<TimeoutId | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  function open() {
+    setConfirming(true);
+    clearTimeout(timeoutRef.current ?? undefined);
+    timeoutRef.current = setTimeout(() => setConfirming(false), 5000);
+  }
+
+  function close() {
+    setConfirming(false);
+    clearTimeout(timeoutRef.current ?? undefined);
+  }
+
+  function confirm() {
+    close();
+    onConfirm();
+  }
+
+  useEffect(() => {
+    if (!confirming) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') close();
+    }
+    function onPointer(e: PointerEvent) {
+      if (!containerRef.current) return;
+      if (!containerRef.current.contains(e.target as Node)) close();
+    }
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [confirming]);
+
+  useEffect(() => {
+    if (!panelRef.current) return;
+    if (confirming) {
+      panelRef.current.animate(
+        [{ transform: 'translateX(100%)' }, { transform: 'translateX(0%)' }],
+        { duration: 180, easing: 'steps(4, end)', fill: 'forwards' }
+      );
+    } else {
+      panelRef.current.animate(
+        [{ transform: 'translateX(0%)' }, { transform: 'translateX(100%)' }],
+        { duration: 140, easing: 'steps(3, end)', fill: 'forwards' }
+      );
+    }
+  }, [confirming]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative flex flex-col border-l-[3px] border-pixel-ink shrink-0 min-w-[3.5rem] sm:min-w-[4rem] overflow-hidden"
+    >
+      <div className={`flex flex-col transition-opacity duration-100 ${confirming ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+        <button
+          onClick={onEdit}
+          className="flex-1 min-h-[28px] px-2 sm:px-3 hover:bg-pixel-purple/20 border-b-[2px] border-pixel-ink/30 active:animate-pixel-press flex items-center justify-center"
+          aria-label="Edit"
+          title="edit"
+          disabled={isAnimatingComplete}
+        >
+          <img src="/icon-edit.png" width={18} height={18} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
+        </button>
+        <button
+          onClick={open}
+          className="flex-1 min-h-[28px] px-2 sm:px-3 hover:bg-pixel-pink/30 active:animate-pixel-press flex items-center justify-center"
+          aria-label="Delete"
+          title="delete"
+          disabled={isAnimatingComplete}
+        >
+          <img src="/icon-delete.png" width={18} height={18} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
+        </button>
+      </div>
+
+      {confirming && (
+        <div
+          ref={panelRef}
+          className="absolute inset-0 flex flex-col border-l-[3px] border-pixel-ink bg-pixel-red text-white"
+          style={{ transform: 'translateX(100%)' }}
+        >
+          <button
+            onClick={close}
+            className="flex-1 min-h-[28px] px-2 sm:px-3 hover:bg-pixel-red/80 active:animate-pixel-press flex items-center justify-center border-b-[2px] border-pixel-ink/30"
+            aria-label="Cancel delete"
+            title="cancel"
+          >
+            <img src="/icon-cancel.png" width={18} height={18} alt="" style={{ imageRendering: 'pixelated' }} />
+          </button>
+          <button
+            onClick={confirm}
+            className="flex-1 min-h-[28px] px-2 sm:px-3 bg-pixel-red/60 hover:bg-white hover:text-pixel-red active:animate-pixel-press flex items-center justify-center"
+            aria-label="Confirm delete"
+            title="confirm delete"
+          >
+            <img src="/icon-confirm.png" width={18} height={18} alt="" style={{ imageRendering: 'pixelated' }} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function TodoItem({
   todo,
   onToggle,
@@ -69,7 +187,6 @@ export function TodoItem({
   const done = todo.completed === 1;
   const overdue = isOverdue(todo);
   const dueToday = isDueToday(todo);
-  // While the parent is animating the completion, force the "done" visuals
   const showDone = done || !!isAnimatingComplete;
 
   async function save() {
@@ -94,9 +211,13 @@ export function TodoItem({
 
   return (
     <div
+      draggable={!editing && !isAnimatingComplete}
+      onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(todo.id)); }}
+      onDragOver={(e) => { if (todo.completed === 0) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; } }}
+      onDrop={(e) => { e.preventDefault(); }}
+      onDragEnd={() => {}}
       className={`pixel-border-sm bg-white transition-colors duration-100 ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done && !isAnimatingComplete ? 'opacity-60' : ''} ${isNew ? 'animate-pixel-new-flash' : ''} ${isAnimatingComplete ? 'animate-pixel-row-pop' : ''} ${leaving ? 'animate-pixel-shake' : ''} hover:translate-x-[2px] transition-transform`}
     >
-
       {editing ? (
         <div className="flex flex-col">
           {/* title row */}
@@ -156,7 +277,7 @@ export function TodoItem({
             </div>
             <div className="relative flex items-stretch border-r-[2px] border-pixel-ink/20">
               <div className="flex items-center gap-2 px-3 py-2 text-[12px] pointer-events-none">
-                <img src="/icon-calendar.svg" width={16} height={16} alt="" className="shrink-0" />
+                <img src="/icon-calendar.png" width={18} height={18} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
                 <span className="pixel-mono">{draft.due_date || 'date'}</span>
               </div>
               <input
@@ -314,25 +435,12 @@ export function TodoItem({
             )}
           </div>
 
-          {/* actions */}
-          <div className="flex flex-col border-l-[3px] border-pixel-ink shrink-0 min-w-[3.5rem] sm:min-w-[4rem]">
-            <button
-              onClick={() => setEditing(true)}
-              className="flex-1 min-h-[28px] px-2 sm:px-3 hover:bg-pixel-purple/20 border-b-[2px] border-pixel-ink/30 active:animate-pixel-press"
-              aria-label="Edit"
-              title="edit"
-            >
-              <span className="pixel-sm text-[12px]">edit</span>
-            </button>
-            <button
-              onClick={() => onDelete(todo.id)}
-              className="flex-1 min-h-[28px] px-2 sm:px-3 hover:bg-pixel-pink/30 active:animate-pixel-press"
-              aria-label="Delete"
-              title="delete"
-            >
-              <span className="pixel-sm text-[12px] text-pixel-red">del</span>
-            </button>
-          </div>
+          {/* actions: edit + delete with inline confirm panel */}
+          <DeleteActions
+            isAnimatingComplete={!!isAnimatingComplete}
+            onEdit={() => setEditing(true)}
+            onConfirm={() => onDelete(todo.id)}
+          />
         </div>
       )}
     </div>
