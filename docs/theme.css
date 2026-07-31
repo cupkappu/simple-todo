@@ -100,21 +100,22 @@ body::before {
    also defines :root defaults that can re-shadow depending on cascade
    order. The direct rule wins regardless. */
 .search input {
-  background: #ffffff !important;
-  color: #1a1736 !important;
-  border: 1px solid #1a1736 !important;
+  background: #1a1736 !important;
+  color: #f4f1ff !important;
+  border: 1px solid #5b7cff !important;
   border-radius: 0 !important;
   font-family: var(--font-family);
   padding-block: 6px;
 }
 .search input::placeholder {
-  color: #6b6391 !important;
+  color: #b1aacc !important;
   opacity: 1;
 }
-.search .clear-button { background: #ffffff !important; }
-.search .clear-button::before, .search .clear-button::after { background: #1a1736 !important; }
-.search .matching-post .content { color: #4a4470; }
-.search .results-status { color: #4a4470; }
+.search .clear-button { background: #1a1736 !important; }
+.search .clear-button::before, .search .clear-button::after { background: #f4f1ff !important; }
+.search .matching-post .title a { color: #1a1736 !important; }
+.search .matching-post .content { color: #4a4470 !important; }
+.search .results-status { color: #4a4470 !important; }
 
 /* ---- 侧栏 ---- */
 .sidebar {
