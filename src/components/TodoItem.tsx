@@ -109,7 +109,7 @@ export function TodoItem({
 
   return (
     <div
-      className={`pixel-border-sm bg-white transition-colors duration-100 ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done && !showComplete ? 'opacity-60' : ''} ${isNew ? 'animate-pixel-new-flash' : ''} ${showComplete ? 'animate-pixel-complete' : ''} ${leaving ? 'animate-pixel-shake' : ''} hover:translate-x-[2px] transition-transform`}
+      className={`pixel-border-sm bg-white transition-colors duration-100 ${isDragging ? 'opacity-30' : ''} ${isDragOver ? 'translate-x-[2px] -translate-y-[2px] shadow-[5px_5px_0_0_#5b7cff] animate-pixel-pulse-out' : ''} ${done && !showComplete ? 'opacity-60' : ''} ${isNew ? 'animate-pixel-new-flash' : ''} ${showComplete ? 'animate-pixel-row-pop' : ''} ${leaving ? 'animate-pixel-shake' : ''} hover:translate-x-[2px] transition-transform`}
     >
       {editing ? (
         <div className="flex flex-col">
@@ -205,17 +205,35 @@ export function TodoItem({
         </div>
       ) : (
         <div className="flex items-stretch">
-          {/* checkbox — multi-step click feedback */}
           <button
             aria-label={done ? 'Mark incomplete' : 'Mark complete'}
             onClick={() => onToggle(todo.id, !done)}
-            className={`relative shrink-0 w-11 h-auto border-r-[3px] border-pixel-ink flex items-center justify-center transition-colors duration-100 active:animate-pixel-press ${done ? 'bg-pixel-green' : 'bg-white hover:bg-pixel-bg'} ${showComplete ? 'animate-pixel-yellow-flash' : ''}`}
+            className={`group relative shrink-0 w-11 h-auto border-r-[3px] border-pixel-ink flex items-center justify-center transition-colors duration-100 ${done ? 'bg-pixel-green' : 'bg-white hover:bg-pixel-bg'} ${showComplete ? 'animate-pixel-yellow-flash' : ''}`}
           >
-            {/* Empty-state hollow square with crisp pixel border */}
+            {/* hover preview — faded ✓ appears on hover (empty state only) */}
             {!done && (
-              <span className="w-4 h-4 border-[3px] border-pixel-ink bg-white" aria-hidden />
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                className="opacity-0 group-hover:opacity-30 transition-opacity duration-100 pointer-events-none"
+                aria-hidden
+              >
+                <path
+                  d="M4 13 L9 18 L20 6"
+                  fill="none"
+                  stroke="#1a1736"
+                  strokeWidth="4"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
+                />
+              </svg>
             )}
-            {/* Filled state: pixel-perfect ✓ check (drawn via path stroke) */}
+            {/* Empty-state hollow square */}
+            {!done && (
+              <span className="absolute w-4 h-4 border-[3px] border-pixel-ink bg-white group-hover:opacity-0 transition-opacity duration-100" aria-hidden />
+            )}
+            {/* Filled state: pixel-perfect ✓ check, drawn via path stroke */}
             {done && (
               <svg
                 viewBox="0 0 24 24"
@@ -236,14 +254,16 @@ export function TodoItem({
                 />
               </svg>
             )}
+            {/* particle burst — 4 corner pixels when just completed */}
+            {showComplete && (
+              <>
+                <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-tl pointer-events-none" aria-hidden />
+                <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-tr pointer-events-none" aria-hidden />
+                <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-bl pointer-events-none" aria-hidden />
+                <span className="absolute left-1/2 top-1/2 w-2 h-2 bg-pixel-green border border-pixel-ink animate-pixel-particle-br pointer-events-none" aria-hidden />
+              </>
+            )}
           </button>
-
-          {/* priority stripe — vertical bar, animated grow on new row */}
-          <div className={`relative w-2 shrink-0 bg-pixel-ink/80 overflow-hidden`} aria-hidden>
-            <div
-              className={`absolute inset-0 ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${isNew ? 'animate-pixel-stripe-grow origin-bottom' : ''} ${done ? 'opacity-40' : ''}`}
-            />
-          </div>
 
           {/* main content */}
           <div className="flex-1 min-w-0 p-3">
