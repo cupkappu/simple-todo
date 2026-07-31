@@ -5,6 +5,7 @@ export interface Todo {
   title: string;
   notes: string | null;
   emoji: string | null;
+  tags: string[];
   priority: Priority;
   due_date: string | null;
   completed: number; // 0 | 1

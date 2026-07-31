@@ -30,6 +30,26 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_todos_owner ON todos(owner);
 `);
 
+db.exec(`
+  CREATE TABLE IF NOT EXISTS tags (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner TEXT NOT NULL DEFAULT '',
+    name TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(owner, name)
+  );
+  CREATE INDEX IF NOT EXISTS idx_tags_owner ON tags(owner);
+
+  CREATE TABLE IF NOT EXISTS todo_tags (
+    todo_id INTEGER NOT NULL,
+    tag_id INTEGER NOT NULL,
+    PRIMARY KEY (todo_id, tag_id),
+    FOREIGN KEY (todo_id) REFERENCES todos(id) ON DELETE CASCADE,
+    FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+  );
+  CREATE INDEX IF NOT EXISTS idx_todo_tags_tag ON todo_tags(tag_id);
+`);
+
 const cols = db.prepare(`PRAGMA table_info(todos)`).all();
 if (!cols.some((c) => c.name === 'owner')) {
   console.log('[migrate] adding owner column');

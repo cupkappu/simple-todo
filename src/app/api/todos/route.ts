@@ -1,15 +1,17 @@
 import { NextResponse } from 'next/server';
 import { listTodos, createTodo, getStats } from '@/lib/todos';
-import { parsePriority, parseDate, parseString } from '@/lib/validate';
+import { parsePriority, parseDate, parseString, parseTagList } from '@/lib/validate';
 import { requireUser, errorResponse } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     const owner = requireUser();
-    const todos = listTodos(owner);
+    const url = new URL(req.url);
+    const tagFilter = parseTagList(url.searchParams.get('tags') ?? '');
+    const todos = listTodos(owner, tagFilter);
     const stats = getStats(owner);
     return NextResponse.json({ todos, stats });
   } catch (e) {
@@ -36,10 +38,12 @@ export async function POST(req: Request) {
     }
     const notes = parseString(b.notes, 5000);
     const emoji = parseString(b.emoji, 100);
+    const tags = parseTagList(b.tags).slice(0, 12); // hard cap on tags per todo
     const todo = createTodo(owner, {
       title,
       notes,
       emoji,
+      tags,
       priority: parsePriority(b.priority),
       due_date: parseDate(b.due_date),
     });

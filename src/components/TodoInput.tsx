@@ -1,6 +1,8 @@
 'use client';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { EmojiPicker } from '@/components/EmojiPicker';
+import { TagInput } from '@/components/TagInput';
+import { fetchTags, type OwnerTag } from '@/lib/api';
 import type { Priority } from '@/lib/types';
 
 const PRIORITIES: { value: Priority; color: string }[] = [
@@ -10,18 +12,26 @@ const PRIORITIES: { value: Priority; color: string }[] = [
 ];
 
 
-export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: string | null; emoji: string | null; priority: Priority; due_date: string | null }) => Promise<void> }) {
+export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: string | null; emoji: string | null; tags: string[]; priority: Priority; due_date: string | null }) => Promise<void> }) {
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [emoji, setEmoji] = useState<string | null>(null);
+  const [tags, setTags] = useState<string[]>([]);
   const [showNotes, setShowNotes] = useState(false);
+  const [showTags, setShowTags] = useState(false);
   const [priority, setPriority] = useState<Priority>('medium');
   const [due, setDue] = useState('');
   const [busy, setBusy] = useState(false);
   const [flashing, setFlashing] = useState(false);
   const [submitBounce, setSubmitBounce] = useState(false);
+  const [tagSuggestions, setTagSuggestions] = useState<OwnerTag[]>([]);
   const titleRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+
+  // Load tag suggestions for the create form's autocomplete once.
+  useEffect(() => {
+    fetchTags().then((r) => setTagSuggestions(r.tags)).catch(() => {});
+  }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -33,18 +43,20 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
     setTimeout(() => setSubmitBounce(false), 220);
     setTimeout(() => setFlashing(false), 320);
     try {
-      await onAdd({ title: t, notes: notes.trim() || null, emoji, priority, due_date: due || null });
+      await onAdd({ title: t, notes: notes.trim() || null, emoji, tags, priority, due_date: due || null });
       setTitle('');
       setNotes('');
       setEmoji(null);
+      setTags([]);
       setDue('');
       setShowNotes(false);
+      setShowTags(false);
       setPriority('medium');
       titleRef.current?.focus();
     } finally {
       setBusy(false);
-    }
-  }
+     }
+   }
 
   return (
     <form onSubmit={submit} className="pixel-border bg-white">
@@ -133,12 +145,29 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
           onClick={() => setShowNotes((v) => !v)}
           aria-expanded={showNotes}
           aria-label="toggle notes"
-          className={`flex items-center gap-2 px-3 py-2 text-[12px] border-l-[3px] border-pixel-ink ml-auto ${showNotes ? 'bg-pixel-purple/20' : 'text-pixel-ink/60 hover:bg-pixel-purple/10'}`}
+          className={`flex items-center gap-2 px-3 py-2 text-[12px] border-l-[3px] border-pixel-ink ${showNotes ? 'bg-pixel-purple/20' : 'text-pixel-ink/60 hover:bg-pixel-purple/10'}`}
         >
           <img src="/icon-edit.png" width={30} height={12} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
           <span>notes</span>
         </button>
+        <button
+          type="button"
+          onClick={() => setShowTags((v) => !v)}
+          aria-expanded={showTags}
+          aria-label="toggle tags"
+          className={`flex items-center gap-2 px-3 py-2 text-[12px] border-l-[3px] border-pixel-ink ${showTags ? 'bg-pixel-blue/20' : 'text-pixel-ink/60 hover:bg-pixel-blue/10'}`}
+        >
+          <span className="pixel-sm">#</span>
+          <span>tags</span>
+          {tags.length > 0 && <span className="pixel-sm text-[11px] text-pixel-ink/50">({tags.length})</span>}
+        </button>
       </div>
+
+      {showTags && (
+        <div className="border-t-[3px] border-pixel-ink p-2">
+          <TagInput value={tags} onChange={setTags} suggestions={tagSuggestions} />
+        </div>
+      )}
 
       {showNotes && (
         <div className="border-t-[3px] border-pixel-ink">

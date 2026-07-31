@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getTodo, updateTodo, deleteTodo } from '@/lib/todos';
-import { parsePriority, parseDate, parseString } from '@/lib/validate';
+import { parsePriority, parseDate, parseString, parseTagList } from '@/lib/validate';
 import { requireUser, errorResponse } from '@/lib/auth';
 
 export const runtime = 'nodejs';
@@ -43,6 +43,7 @@ export async function PUT(req: Request, ctx: { params: { id: string } }) {
       ...(b.priority !== undefined ? { priority: parsePriority(b.priority) } : {}),
       ...(b.due_date !== undefined ? { due_date: parseDate(b.due_date) } : {}),
       ...(b.completed !== undefined ? { completed: Boolean(b.completed) } : {}),
+      ...(b.tags !== undefined ? { tags: parseTagList(b.tags).slice(0, 12) } : {}),
     });
     return NextResponse.json(updated);
   } catch (e) {

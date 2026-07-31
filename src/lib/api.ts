@@ -5,8 +5,19 @@ async function json<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-export async function fetchTodos(): Promise<{ todos: Todo[]; stats: Stats }> {
-  const res = await fetch('/api/todos', { cache: 'no-store' });
+export async function fetchTodos(tagFilter?: string[]): Promise<{ todos: Todo[]; stats: Stats }> {
+  const url =
+    tagFilter && tagFilter.length > 0
+      ? `/api/todos?tags=${encodeURIComponent(tagFilter.join(','))}`
+      : '/api/todos';
+  const res = await fetch(url, { cache: 'no-store' });
+  return json(res);
+}
+
+export type OwnerTag = { name: string; count: number };
+
+export async function fetchTags(): Promise<{ tags: OwnerTag[] }> {
+  const res = await fetch('/api/tags', { cache: 'no-store' });
   return json(res);
 }
 
@@ -14,6 +25,7 @@ export async function createTodoApi(input: {
   title: string;
   notes?: string | null;
   emoji?: string | null;
+  tags?: string[];
   priority?: Priority;
   due_date?: string | null;
 }): Promise<Todo> {
@@ -31,6 +43,7 @@ export async function updateTodoApi(
     title: string;
     notes: string | null;
     emoji: string | null;
+    tags: string[];
     priority: Priority;
     due_date: string | null;
     completed: boolean;

@@ -1,11 +1,28 @@
-import { getDb, type Todo, type Priority } from './db';
+import { getDb, type Todo, type Priority, attachTagsToTodos, setTodoTags } from './db';
 
-export function listTodos(owner: string): Todo[] {
-  return getDb()
+type TodoRow = Omit<Todo, 'tags'>;
+
+function withTags(owner: string, rows: TodoRow[]): Todo[] {
+  return attachTagsToTodos(owner, rows);
+}
+
+function withOneTag(owner: string, row: TodoRow): Todo {
+  const [t] = attachTagsToTodos(owner, [row]);
+  return t;
+}
+
+export function listTodos(owner: string, tagFilter?: string[]): Todo[] {
+  const rows = getDb()
     .prepare(
       `SELECT * FROM todos WHERE owner = ? ORDER BY completed ASC, position ASC, id ASC`
     )
-    .all(owner) as Todo[];
+    .all(owner) as TodoRow[];
+  let todos = withTags(owner, rows);
+  if (tagFilter && tagFilter.length > 0) {
+    const set = new Set(tagFilter);
+    todos = todos.filter((t) => t.tags.some((tag) => set.has(tag)));
+  }
+  return todos;
 }
 
 export function createTodo(
@@ -14,6 +31,7 @@ export function createTodo(
     title: string;
     notes?: string | null;
     emoji?: string | null;
+    tags?: string[];
     priority?: Priority;
     due_date?: string | null;
   }
@@ -35,15 +53,18 @@ export function createTodo(
     input.due_date || null,
     max + 1
   );
-  return getTodo(owner, Number(info.lastInsertRowid));
+  const todoId = Number(info.lastInsertRowid);
+  if (input.tags && input.tags.length > 0) setTodoTags(owner, todoId, input.tags);
+  return getTodo(owner, todoId);
 }
+
 
 export function getTodo(owner: string, id: number): Todo {
   const row = getDb()
     .prepare(`SELECT * FROM todos WHERE id = ? AND owner = ?`)
-    .get(id, owner) as Todo | undefined;
+    .get(id, owner) as TodoRow | undefined;
   if (!row) throw new Error('Todo not found');
-  return row;
+  return withOneTag(owner, row);
 }
 
 export function updateTodo(
@@ -53,6 +74,7 @@ export function updateTodo(
     title: string;
     notes: string | null;
     emoji: string | null;
+    tags: string[];
     priority: Priority;
     due_date: string | null;
     completed: boolean;
@@ -86,13 +108,19 @@ export function updateTodo(
     fields.push('completed = ?');
     values.push(patch.completed ? 1 : 0);
   }
-  fields.push(`updated_at = datetime('now')`);
-  values.push(id, owner);
-  getDb()
-    .prepare(`UPDATE todos SET ${fields.join(', ')} WHERE id = ? AND owner = ?`)
-    .run(...values);
+  if (patch.tags !== undefined) {
+    setTodoTags(owner, id, patch.tags);
+  }
+  if (fields.length > 0) {
+    fields.push(`updated_at = datetime('now')`);
+    values.push(id, owner);
+    getDb()
+      .prepare(`UPDATE todos SET ${fields.join(', ')} WHERE id = ? AND owner = ?`)
+      .run(...values);
+  }
   return getTodo(owner, id);
 }
+
 
 export function deleteTodo(owner: string, id: number): void {
   // Ensure ownership before delete

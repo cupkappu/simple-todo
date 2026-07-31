@@ -1,7 +1,10 @@
 'use client';
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { MarkdownNote } from '@/components/MarkdownNote';
 import { EmojiPicker } from '@/components/EmojiPicker';
+import { TagInput } from '@/components/TagInput';
+import { TagChip } from '@/components/TagChip';
+import { fetchTags, type OwnerTag } from '@/lib/api';
 import type { Todo, Priority } from '@/lib/types';
 
 const PRIORITIES: { value: Priority; color: string; text: string }[] = [
@@ -164,15 +167,22 @@ export function TodoItem({
   const [expanded, setExpanded] = useState(false);
   const [notesPreview, setNotesPreview] = useState(true);
   const [notesDraft, setNotesDraft] = useState(todo.notes ?? '');
+  const [tagSuggestions, setTagSuggestions] = useState<OwnerTag[]>([]);
   const [draft, setDraft] = useState({
     title: todo.title,
     notes: todo.notes ?? '',
     emoji: todo.emoji ?? null,
+    tags: todo.tags,
     priority: todo.priority,
     due_date: todo.due_date ?? '',
   });
   const titleRef = useRef<HTMLInputElement>(null);
   const editDateRef = useRef<HTMLInputElement>(null);
+
+  // Load the owner's tag list once for autocomplete in the edit form.
+  useEffect(() => {
+    fetchTags().then((r) => setTagSuggestions(r.tags)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (editing) titleRef.current?.focus();
@@ -184,13 +194,14 @@ export function TodoItem({
         title: todo.title,
         notes: todo.notes ?? '',
         emoji: todo.emoji ?? null,
+        tags: todo.tags,
         priority: todo.priority,
         due_date: todo.due_date ?? '',
       });
       setNotesDraft(todo.notes ?? '');
       setNotesPreview(true);
     }
-  }, [todo.id, todo.title, todo.notes, todo.emoji, todo.priority, todo.due_date, editing]);
+  }, [todo.id, todo.title, todo.notes, todo.emoji, todo.tags, todo.priority, todo.due_date, editing]);
 
   const done = todo.completed === 1;
   const overdue = isOverdue(todo);
@@ -202,6 +213,7 @@ export function TodoItem({
       title: draft.title.trim() || todo.title,
       notes: draft.notes.trim() || null,
       emoji: draft.emoji,
+      tags: draft.tags,
       priority: draft.priority,
       due_date: draft.due_date || null,
     });
@@ -213,6 +225,7 @@ export function TodoItem({
       title: todo.title,
       notes: todo.notes ?? '',
       emoji: todo.emoji ?? null,
+      tags: todo.tags,
       priority: todo.priority,
       due_date: todo.due_date ?? '',
     });
@@ -343,6 +356,17 @@ export function TodoItem({
               cancel
             </button>
           </div>
+          <div className="border-t-[2px] border-pixel-ink/20 p-2">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="pixel-sm text-[10px] uppercase tracking-wider text-pixel-ink/40">tags</span>
+              <span className="pixel-sm text-[10px] text-pixel-ink/30">enter to add · backspace to remove</span>
+            </div>
+            <TagInput
+              value={draft.tags}
+              suggestions={tagSuggestions}
+              onChange={(tags) => setDraft((d) => ({ ...d, tags }))}
+            />
+          </div>
         </div>
       ) : (
         <div className="flex items-stretch">
@@ -411,8 +435,8 @@ export function TodoItem({
                 {todo.priority}
               </span>
             </div>
-            {(todo.due_date || todo.notes) && (
-              <div className="flex items-center gap-2 mt-1 flex-wrap">
+            {(todo.due_date || todo.notes || todo.tags.length > 0) && (
+              <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                 {todo.due_date && (
                   <span
                     className={`pixel-sm text-[11px] px-1.5 py-px border-2 border-pixel-ink uppercase font-bold ${
@@ -423,6 +447,9 @@ export function TodoItem({
                     {overdue ? 'LATE ' : dueToday ? 'TODAY ' : ''}{todo.due_date}
                   </span>
                 )}
+                {todo.tags.map((t) => (
+                  <TagChip key={t} name={t} />
+                ))}
                 {todo.notes && (
                   <button
                     type="button"
