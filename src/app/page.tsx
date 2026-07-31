@@ -12,6 +12,51 @@ import {
 } from '@/lib/api';
 import type { Todo, Stats, Priority } from '@/lib/types';
 
+const PARTICLE_COLORS = ['#7be4a8', '#a78bff', '#ffd86b', '#5b7cff', '#ff7ad9'];
+
+function ParticleBurst({ x, y }: { x: number; y: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // Fire 12 particles in random directions with WAAPI.
+    for (let i = 0; i < 12; i++) {
+      const span = document.createElement('span');
+      span.style.position = 'absolute';
+      span.style.left = '0px';
+      span.style.top = '0px';
+      span.style.width = '6px';
+      span.style.height = '6px';
+      span.style.marginLeft = '-3px';
+      span.style.marginTop = '-3px';
+      span.style.background = PARTICLE_COLORS[i % PARTICLE_COLORS.length];
+      span.style.border = '1px solid #1a1736';
+      span.style.pointerEvents = 'none';
+      span.style.imageRendering = 'pixelated';
+      el.appendChild(span);
+
+      const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.6;
+      const dist = 40 + Math.random() * 50; // 40–90px
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+      const delay = Math.random() * 80;
+      const dur = 1000 + Math.random() * 400;
+      const anim = span.animate(
+        [
+          { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+          { transform: `translate(${dx * 0.6}px, ${dy * 0.6}px) scale(0.7)`, opacity: 0.9 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0)`, opacity: 0 },
+        ],
+        { duration: dur, delay, easing: 'steps(8, end)', fill: 'forwards' }
+      );
+      anim.onfinish = () => span.remove();
+    }
+  }, []);
+
+  return <div ref={ref} className="pointer-events-none fixed z-50" style={{ left: x, top: y }} />;
+}
+
 export default function HomePage() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [stats, setStats] = useState<Stats>({ total: 0, done: 0, pending: 0 });
@@ -92,9 +137,10 @@ export default function HomePage() {
           const r = btn.getBoundingClientRect();
           const key = ++particleKeyRef.current;
           setParticles(prev => [...prev, { key, x: r.left + r.width / 2, y: r.top + r.height / 2 }]);
+          // Particles outlive the row (row removed ~1100ms, particles ~1500ms).
           setTimeout(() => {
             setParticles(prev => prev.filter(p => p.key !== key));
-          }, 1000);
+          }, 1500);
         }
         // 2) After the click animation finishes, actually commit completed=1.
         setTimeout(() => {
@@ -321,16 +367,7 @@ export default function HomePage() {
 
       {/* particle bursts — fixed overlay, independent of list rows */}
       {particles.map(p => (
-        <div
-          key={p.key}
-          className="pointer-events-none fixed z-50"
-          style={{ left: p.x, top: p.y }}
-        >
-          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-tl" />
-          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-tr" />
-          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-bl" />
-          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-br" />
-        </div>
+        <ParticleBurst key={p.key} x={p.x} y={p.y} />
       ))}
     </main>
   );

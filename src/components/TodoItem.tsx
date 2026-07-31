@@ -96,7 +96,7 @@ function DeleteActions({
           title="edit"
           disabled={isAnimatingComplete}
         >
-          <img src="/icon-edit.png" width={30} height={12} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
+          <span className="pixel-sm text-[12px]">edit</span>
         </button>
         <button
           onClick={open}
@@ -105,7 +105,7 @@ function DeleteActions({
           title="delete"
           disabled={isAnimatingComplete}
         >
-          <img src="/icon-delete.png" width={18} height={18} alt="" className="shrink-0" style={{ imageRendering: 'pixelated' }} />
+          <span className="pixel-sm text-[12px] text-pixel-red">del</span>
         </button>
       </div>
 
@@ -121,7 +121,7 @@ function DeleteActions({
             aria-label="Cancel delete"
             title="cancel"
           >
-            <img src="/icon-cancel.png" width={22} height={22} alt="" style={{ imageRendering: 'pixelated' }} />
+            <span className="pixel-sm text-[12px] uppercase">cancel</span>
           </button>
           <button
             onClick={confirm}
@@ -129,7 +129,7 @@ function DeleteActions({
             aria-label="Confirm delete"
             title="confirm delete"
           >
-            <img src="/icon-confirm.png" width={22} height={22} alt="" style={{ imageRendering: 'pixelated' }} />
+            <span className="pixel-sm text-[12px] uppercase font-bold">delete</span>
           </button>
         </div>
       )}
