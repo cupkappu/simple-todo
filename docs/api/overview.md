@@ -36,6 +36,7 @@ Remote-User: <username>
 | `owner`      | string                                | Owning user (derived from `Remote-User`; not settable via the API).         |
 | `title`      | string                                | Title. Required, ≤ 200 chars.                                               |
 | `notes`      | string \| null                        | Notes. ≤ 5000 chars. Supports Markdown with GFM task lists.                 |
+| `emoji`      | string \| null                        | Pixel-art emoji (Dotto Emoji SVG filename, e.g. `winking_face.svg`).        |
 | `priority`   | `"low"` \| `"medium"` \| `"high"`     | Priority. Default `"medium"`.                                               |
 | `due_date`   | string \| null                        | Due date. `YYYY-MM-DD`.                                                     |
 | `completed`  | 0 \| 1                                | Completion state (API accepts boolean, response uses 0/1).                  |

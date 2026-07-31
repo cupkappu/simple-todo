@@ -13,3 +13,6 @@ public/fonts/.galmuri-backup/
 
 # TypeScript incremental build cache (auto-generated; not source)
 tsconfig.tsbuildinfo
+
+# Claude session metadata
+.claude/

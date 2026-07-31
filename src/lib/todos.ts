@@ -13,6 +13,7 @@ export function createTodo(
   input: {
     title: string;
     notes?: string | null;
+    emoji?: string | null;
     priority?: Priority;
     due_date?: string | null;
   }
@@ -22,13 +23,14 @@ export function createTodo(
     db.prepare(`SELECT COALESCE(MAX(position), 0) AS m FROM todos WHERE owner = ?`).get(owner) as { m: number }
   ).m;
   const stmt = db.prepare(
-    `INSERT INTO todos (owner, title, notes, priority, due_date, position)
-     VALUES (?, ?, ?, ?, ?, ?)`
+    `INSERT INTO todos (owner, title, notes, emoji, priority, due_date, position)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
   );
   const info = stmt.run(
     owner,
     input.title.trim(),
     input.notes?.trim() || null,
+    input.emoji || null,
     input.priority || 'medium',
     input.due_date || null,
     max + 1
@@ -50,6 +52,7 @@ export function updateTodo(
   patch: Partial<{
     title: string;
     notes: string | null;
+    emoji: string | null;
     priority: Priority;
     due_date: string | null;
     completed: boolean;
@@ -66,6 +69,10 @@ export function updateTodo(
   if (patch.notes !== undefined) {
     fields.push('notes = ?');
     values.push(patch.notes?.trim() || null);
+  }
+  if (patch.emoji !== undefined) {
+    fields.push('emoji = ?');
+    values.push(patch.emoji || null);
   }
   if (patch.priority !== undefined) {
     fields.push('priority = ?');

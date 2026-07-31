@@ -165,6 +165,9 @@ npm run lint
 
 - [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) by
   TakWolf — SIL OFL 1.1
+- [Dotto Emoji](https://github.com/meritite-union/dotto-emoji) by Henry
+  Chandler and the Meritite Union — CC BY-SA 4.0 (see
+  `public/emoji/dotto/LICENSE.md` for the full text)
 - [react-markdown](https://github.com/remarkjs/react-markdown) and
   [remark-gfm](https://github.com/remarkjs/remark-gfm) by the unified.js team
 - [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) by Joshua Wise

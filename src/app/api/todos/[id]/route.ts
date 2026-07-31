@@ -39,6 +39,7 @@ export async function PUT(req: Request, ctx: { params: { id: string } }) {
     const updated = updateTodo(owner, id, {
       ...(b.title !== undefined ? { title: parseString(b.title, 200) ?? '' } : {}),
       ...(b.notes !== undefined ? { notes: parseString(b.notes, 5000) } : {}),
+      ...(b.emoji !== undefined ? { emoji: parseString(b.emoji, 100) } : {}),
       ...(b.priority !== undefined ? { priority: parsePriority(b.priority) } : {}),
       ...(b.due_date !== undefined ? { due_date: parseDate(b.due_date) } : {}),
       ...(b.completed !== undefined ? { completed: Boolean(b.completed) } : {}),

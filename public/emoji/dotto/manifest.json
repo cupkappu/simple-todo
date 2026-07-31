@@ -1,0 +1,1482 @@
+{
+"source": "https://github.com/meritite-union/dotto-emoji",
+"license": "CC-BY-SA-4.0",
+"emojis": [
+{
+"file": "beaming_face_with_smiling_eyes.svg",
+"label": "beaming face with smiling eyes"
+},
+{
+"file": "face_with_tears_of_joy.svg",
+"label": "face with tears of joy"
+},
+{
+"file": "grinning_face.svg",
+"label": "grinning face"
+},
+{
+"file": "grinning_face_with_big_eyes.svg",
+"label": "grinning face with big eyes"
+},
+{
+"file": "grinning_face_with_smiling_eyes.svg",
+"label": "grinning face with smiling eyes"
+},
+{
+"file": "grinning_face_with_sweat.svg",
+"label": "grinning face with sweat"
+},
+{
+"file": "grinning_squinting_face.svg",
+"label": "grinning squinting face"
+},
+{
+"file": "melting_face.svg",
+"label": "melting face"
+},
+{
+"file": "rolling_on_the_floor_laughing.svg",
+"label": "rolling on the floor laughing"
+},
+{
+"file": "slightly_smiling_face.svg",
+"label": "slightly smiling face"
+},
+{
+"file": "smiling_face_with_halo.svg",
+"label": "smiling face with halo"
+},
+{
+"file": "smiling_face_with_hearts.svg",
+"label": "smiling face with hearts"
+},
+{
+"file": "smiling_face_with_smiling_eyes.svg",
+"label": "smiling face with smiling eyes"
+},
+{
+"file": "upside-down_face.svg",
+"label": "upside-down face"
+},
+{
+"file": "winking_face.svg",
+"label": "winking face"
+},
+{
+"file": "Dotto Emoji16.svg",
+"label": "#16"
+},
+{
+"file": "Dotto Emoji17.svg",
+"label": "#17"
+},
+{
+"file": "Dotto Emoji18.svg",
+"label": "#18"
+},
+{
+"file": "Dotto Emoji19.svg",
+"label": "#19"
+},
+{
+"file": "Dotto Emoji20.svg",
+"label": "#20"
+},
+{
+"file": "Dotto Emoji21.svg",
+"label": "#21"
+},
+{
+"file": "Dotto Emoji22.svg",
+"label": "#22"
+},
+{
+"file": "Dotto Emoji23.svg",
+"label": "#23"
+},
+{
+"file": "Dotto Emoji24.svg",
+"label": "#24"
+},
+{
+"file": "Dotto Emoji25.svg",
+"label": "#25"
+},
+{
+"file": "Dotto Emoji26.svg",
+"label": "#26"
+},
+{
+"file": "Dotto Emoji27.svg",
+"label": "#27"
+},
+{
+"file": "Dotto Emoji28.svg",
+"label": "#28"
+},
+{
+"file": "Dotto Emoji29.svg",
+"label": "#29"
+},
+{
+"file": "Dotto Emoji30.svg",
+"label": "#30"
+},
+{
+"file": "Dotto Emoji31.svg",
+"label": "#31"
+},
+{
+"file": "Dotto Emoji32.svg",
+"label": "#32"
+},
+{
+"file": "Dotto Emoji33.svg",
+"label": "#33"
+},
+{
+"file": "Dotto Emoji34.svg",
+"label": "#34"
+},
+{
+"file": "Dotto Emoji35.svg",
+"label": "#35"
+},
+{
+"file": "Dotto Emoji36.svg",
+"label": "#36"
+},
+{
+"file": "Dotto Emoji37.svg",
+"label": "#37"
+},
+{
+"file": "Dotto Emoji38.svg",
+"label": "#38"
+},
+{
+"file": "Dotto Emoji39.svg",
+"label": "#39"
+},
+{
+"file": "Dotto Emoji40.svg",
+"label": "#40"
+},
+{
+"file": "Dotto Emoji41.svg",
+"label": "#41"
+},
+{
+"file": "Dotto Emoji42.svg",
+"label": "#42"
+},
+{
+"file": "Dotto Emoji43.svg",
+"label": "#43"
+},
+{
+"file": "Dotto Emoji44.svg",
+"label": "#44"
+},
+{
+"file": "Dotto Emoji45.svg",
+"label": "#45"
+},
+{
+"file": "Dotto Emoji46.svg",
+"label": "#46"
+},
+{
+"file": "Dotto Emoji47.svg",
+"label": "#47"
+},
+{
+"file": "Dotto Emoji48.svg",
+"label": "#48"
+},
+{
+"file": "Dotto Emoji49.svg",
+"label": "#49"
+},
+{
+"file": "Dotto Emoji50.svg",
+"label": "#50"
+},
+{
+"file": "Dotto Emoji51.svg",
+"label": "#51"
+},
+{
+"file": "Dotto Emoji52.svg",
+"label": "#52"
+},
+{
+"file": "Dotto Emoji53.svg",
+"label": "#53"
+},
+{
+"file": "Dotto Emoji54.svg",
+"label": "#54"
+},
+{
+"file": "Dotto Emoji55.svg",
+"label": "#55"
+},
+{
+"file": "Dotto Emoji56.svg",
+"label": "#56"
+},
+{
+"file": "Dotto Emoji57.svg",
+"label": "#57"
+},
+{
+"file": "Dotto Emoji58.svg",
+"label": "#58"
+},
+{
+"file": "Dotto Emoji59.svg",
+"label": "#59"
+},
+{
+"file": "Dotto Emoji60.svg",
+"label": "#60"
+},
+{
+"file": "Dotto Emoji61.svg",
+"label": "#61"
+},
+{
+"file": "Dotto Emoji62.svg",
+"label": "#62"
+},
+{
+"file": "Dotto Emoji63.svg",
+"label": "#63"
+},
+{
+"file": "Dotto Emoji64.svg",
+"label": "#64"
+},
+{
+"file": "Dotto Emoji65.svg",
+"label": "#65"
+},
+{
+"file": "Dotto Emoji66.svg",
+"label": "#66"
+},
+{
+"file": "Dotto Emoji67.svg",
+"label": "#67"
+},
+{
+"file": "Dotto Emoji68.svg",
+"label": "#68"
+},
+{
+"file": "Dotto Emoji69.svg",
+"label": "#69"
+},
+{
+"file": "Dotto Emoji70.svg",
+"label": "#70"
+},
+{
+"file": "Dotto Emoji71.svg",
+"label": "#71"
+},
+{
+"file": "Dotto Emoji72.svg",
+"label": "#72"
+},
+{
+"file": "Dotto Emoji73.svg",
+"label": "#73"
+},
+{
+"file": "Dotto Emoji74.svg",
+"label": "#74"
+},
+{
+"file": "Dotto Emoji75.svg",
+"label": "#75"
+},
+{
+"file": "Dotto Emoji76.svg",
+"label": "#76"
+},
+{
+"file": "Dotto Emoji77.svg",
+"label": "#77"
+},
+{
+"file": "Dotto Emoji78.svg",
+"label": "#78"
+},
+{
+"file": "Dotto Emoji79.svg",
+"label": "#79"
+},
+{
+"file": "Dotto Emoji80.svg",
+"label": "#80"
+},
+{
+"file": "Dotto Emoji81.svg",
+"label": "#81"
+},
+{
+"file": "Dotto Emoji82.svg",
+"label": "#82"
+},
+{
+"file": "Dotto Emoji83.svg",
+"label": "#83"
+},
+{
+"file": "Dotto Emoji84.svg",
+"label": "#84"
+},
+{
+"file": "Dotto Emoji85.svg",
+"label": "#85"
+},
+{
+"file": "Dotto Emoji86.svg",
+"label": "#86"
+},
+{
+"file": "Dotto Emoji87.svg",
+"label": "#87"
+},
+{
+"file": "Dotto Emoji88.svg",
+"label": "#88"
+},
+{
+"file": "Dotto Emoji89.svg",
+"label": "#89"
+},
+{
+"file": "Dotto Emoji90.svg",
+"label": "#90"
+},
+{
+"file": "Dotto Emoji91.svg",
+"label": "#91"
+},
+{
+"file": "Dotto Emoji92.svg",
+"label": "#92"
+},
+{
+"file": "Dotto Emoji93.svg",
+"label": "#93"
+},
+{
+"file": "Dotto Emoji94.svg",
+"label": "#94"
+},
+{
+"file": "Dotto Emoji95.svg",
+"label": "#95"
+},
+{
+"file": "Dotto Emoji96.svg",
+"label": "#96"
+},
+{
+"file": "Dotto Emoji97.svg",
+"label": "#97"
+},
+{
+"file": "Dotto Emoji98.svg",
+"label": "#98"
+},
+{
+"file": "Dotto Emoji99.svg",
+"label": "#99"
+},
+{
+"file": "Dotto Emoji100.svg",
+"label": "#100"
+},
+{
+"file": "Dotto Emoji101.svg",
+"label": "#101"
+},
+{
+"file": "Dotto Emoji102.svg",
+"label": "#102"
+},
+{
+"file": "Dotto Emoji103.svg",
+"label": "#103"
+},
+{
+"file": "Dotto Emoji104.svg",
+"label": "#104"
+},
+{
+"file": "Dotto Emoji105.svg",
+"label": "#105"
+},
+{
+"file": "Dotto Emoji106.svg",
+"label": "#106"
+},
+{
+"file": "Dotto Emoji107.svg",
+"label": "#107"
+},
+{
+"file": "Dotto Emoji108.svg",
+"label": "#108"
+},
+{
+"file": "Dotto Emoji109.svg",
+"label": "#109"
+},
+{
+"file": "Dotto Emoji110.svg",
+"label": "#110"
+},
+{
+"file": "Dotto Emoji111.svg",
+"label": "#111"
+},
+{
+"file": "Dotto Emoji112.svg",
+"label": "#112"
+},
+{
+"file": "Dotto Emoji113.svg",
+"label": "#113"
+},
+{
+"file": "Dotto Emoji114.svg",
+"label": "#114"
+},
+{
+"file": "Dotto Emoji115.svg",
+"label": "#115"
+},
+{
+"file": "Dotto Emoji116.svg",
+"label": "#116"
+},
+{
+"file": "Dotto Emoji117.svg",
+"label": "#117"
+},
+{
+"file": "Dotto Emoji118.svg",
+"label": "#118"
+},
+{
+"file": "Dotto Emoji119.svg",
+"label": "#119"
+},
+{
+"file": "Dotto Emoji120.svg",
+"label": "#120"
+},
+{
+"file": "Dotto Emoji121.svg",
+"label": "#121"
+},
+{
+"file": "Dotto Emoji122.svg",
+"label": "#122"
+},
+{
+"file": "Dotto Emoji123.svg",
+"label": "#123"
+},
+{
+"file": "Dotto Emoji124.svg",
+"label": "#124"
+},
+{
+"file": "Dotto Emoji125.svg",
+"label": "#125"
+},
+{
+"file": "Dotto Emoji126.svg",
+"label": "#126"
+},
+{
+"file": "Dotto Emoji127.svg",
+"label": "#127"
+},
+{
+"file": "Dotto Emoji128.svg",
+"label": "#128"
+},
+{
+"file": "Dotto Emoji129.svg",
+"label": "#129"
+},
+{
+"file": "Dotto Emoji130.svg",
+"label": "#130"
+},
+{
+"file": "Dotto Emoji131.svg",
+"label": "#131"
+},
+{
+"file": "Dotto Emoji132.svg",
+"label": "#132"
+},
+{
+"file": "Dotto Emoji133.svg",
+"label": "#133"
+},
+{
+"file": "Dotto Emoji134.svg",
+"label": "#134"
+},
+{
+"file": "Dotto Emoji135.svg",
+"label": "#135"
+},
+{
+"file": "Dotto Emoji136.svg",
+"label": "#136"
+},
+{
+"file": "Dotto Emoji137.svg",
+"label": "#137"
+},
+{
+"file": "Dotto Emoji138.svg",
+"label": "#138"
+},
+{
+"file": "Dotto Emoji139.svg",
+"label": "#139"
+},
+{
+"file": "Dotto Emoji140.svg",
+"label": "#140"
+},
+{
+"file": "Dotto Emoji141.svg",
+"label": "#141"
+},
+{
+"file": "Dotto Emoji142.svg",
+"label": "#142"
+},
+{
+"file": "Dotto Emoji143.svg",
+"label": "#143"
+},
+{
+"file": "Dotto Emoji144.svg",
+"label": "#144"
+},
+{
+"file": "Dotto Emoji145.svg",
+"label": "#145"
+},
+{
+"file": "Dotto Emoji146.svg",
+"label": "#146"
+},
+{
+"file": "Dotto Emoji147.svg",
+"label": "#147"
+},
+{
+"file": "Dotto Emoji148.svg",
+"label": "#148"
+},
+{
+"file": "Dotto Emoji149.svg",
+"label": "#149"
+},
+{
+"file": "Dotto Emoji150.svg",
+"label": "#150"
+},
+{
+"file": "Dotto Emoji151.svg",
+"label": "#151"
+},
+{
+"file": "Dotto Emoji152.svg",
+"label": "#152"
+},
+{
+"file": "Dotto Emoji153.svg",
+"label": "#153"
+},
+{
+"file": "Dotto Emoji154.svg",
+"label": "#154"
+},
+{
+"file": "Dotto Emoji155.svg",
+"label": "#155"
+},
+{
+"file": "Dotto Emoji156.svg",
+"label": "#156"
+},
+{
+"file": "Dotto Emoji157.svg",
+"label": "#157"
+},
+{
+"file": "Dotto Emoji158.svg",
+"label": "#158"
+},
+{
+"file": "Dotto Emoji159.svg",
+"label": "#159"
+},
+{
+"file": "Dotto Emoji160.svg",
+"label": "#160"
+},
+{
+"file": "Dotto Emoji161.svg",
+"label": "#161"
+},
+{
+"file": "Dotto Emoji162.svg",
+"label": "#162"
+},
+{
+"file": "Dotto Emoji163.svg",
+"label": "#163"
+},
+{
+"file": "Dotto Emoji164.svg",
+"label": "#164"
+},
+{
+"file": "Dotto Emoji165.svg",
+"label": "#165"
+},
+{
+"file": "Dotto Emoji166.svg",
+"label": "#166"
+},
+{
+"file": "Dotto Emoji167.svg",
+"label": "#167"
+},
+{
+"file": "Dotto Emoji168.svg",
+"label": "#168"
+},
+{
+"file": "Dotto Emoji169.svg",
+"label": "#169"
+},
+{
+"file": "Dotto Emoji170.svg",
+"label": "#170"
+},
+{
+"file": "Dotto Emoji171.svg",
+"label": "#171"
+},
+{
+"file": "Dotto Emoji172.svg",
+"label": "#172"
+},
+{
+"file": "Dotto Emoji173.svg",
+"label": "#173"
+},
+{
+"file": "Dotto Emoji174.svg",
+"label": "#174"
+},
+{
+"file": "Dotto Emoji175.svg",
+"label": "#175"
+},
+{
+"file": "Dotto Emoji176.svg",
+"label": "#176"
+},
+{
+"file": "Dotto Emoji177.svg",
+"label": "#177"
+},
+{
+"file": "Dotto Emoji178.svg",
+"label": "#178"
+},
+{
+"file": "Dotto Emoji179.svg",
+"label": "#179"
+},
+{
+"file": "Dotto Emoji180.svg",
+"label": "#180"
+},
+{
+"file": "Dotto Emoji181.svg",
+"label": "#181"
+},
+{
+"file": "Dotto Emoji182.svg",
+"label": "#182"
+},
+{
+"file": "Dotto Emoji183.svg",
+"label": "#183"
+},
+{
+"file": "Dotto Emoji184.svg",
+"label": "#184"
+},
+{
+"file": "Dotto Emoji185.svg",
+"label": "#185"
+},
+{
+"file": "Dotto Emoji186.svg",
+"label": "#186"
+},
+{
+"file": "Dotto Emoji187.svg",
+"label": "#187"
+},
+{
+"file": "Dotto Emoji188.svg",
+"label": "#188"
+},
+{
+"file": "Dotto Emoji189.svg",
+"label": "#189"
+},
+{
+"file": "Dotto Emoji190.svg",
+"label": "#190"
+},
+{
+"file": "Dotto Emoji191.svg",
+"label": "#191"
+},
+{
+"file": "Dotto Emoji192.svg",
+"label": "#192"
+},
+{
+"file": "Dotto Emoji193.svg",
+"label": "#193"
+},
+{
+"file": "Dotto Emoji194.svg",
+"label": "#194"
+},
+{
+"file": "Dotto Emoji195.svg",
+"label": "#195"
+},
+{
+"file": "Dotto Emoji196.svg",
+"label": "#196"
+},
+{
+"file": "Dotto Emoji197.svg",
+"label": "#197"
+},
+{
+"file": "Dotto Emoji198.svg",
+"label": "#198"
+},
+{
+"file": "Dotto Emoji199.svg",
+"label": "#199"
+},
+{
+"file": "Dotto Emoji200.svg",
+"label": "#200"
+},
+{
+"file": "Dotto Emoji201.svg",
+"label": "#201"
+},
+{
+"file": "Dotto Emoji202.svg",
+"label": "#202"
+},
+{
+"file": "Dotto Emoji203.svg",
+"label": "#203"
+},
+{
+"file": "Dotto Emoji204.svg",
+"label": "#204"
+},
+{
+"file": "Dotto Emoji205.svg",
+"label": "#205"
+},
+{
+"file": "Dotto Emoji206.svg",
+"label": "#206"
+},
+{
+"file": "Dotto Emoji207.svg",
+"label": "#207"
+},
+{
+"file": "Dotto Emoji208.svg",
+"label": "#208"
+},
+{
+"file": "Dotto Emoji209.svg",
+"label": "#209"
+},
+{
+"file": "Dotto Emoji210.svg",
+"label": "#210"
+},
+{
+"file": "Dotto Emoji211.svg",
+"label": "#211"
+},
+{
+"file": "Dotto Emoji212.svg",
+"label": "#212"
+},
+{
+"file": "Dotto Emoji213.svg",
+"label": "#213"
+},
+{
+"file": "Dotto Emoji214.svg",
+"label": "#214"
+},
+{
+"file": "Dotto Emoji215.svg",
+"label": "#215"
+},
+{
+"file": "Dotto Emoji216.svg",
+"label": "#216"
+},
+{
+"file": "Dotto Emoji217.svg",
+"label": "#217"
+},
+{
+"file": "Dotto Emoji218.svg",
+"label": "#218"
+},
+{
+"file": "Dotto Emoji219.svg",
+"label": "#219"
+},
+{
+"file": "Dotto Emoji220.svg",
+"label": "#220"
+},
+{
+"file": "Dotto Emoji221.svg",
+"label": "#221"
+},
+{
+"file": "Dotto Emoji222.svg",
+"label": "#222"
+},
+{
+"file": "Dotto Emoji223.svg",
+"label": "#223"
+},
+{
+"file": "Dotto Emoji224.svg",
+"label": "#224"
+},
+{
+"file": "Dotto Emoji225.svg",
+"label": "#225"
+},
+{
+"file": "Dotto Emoji226.svg",
+"label": "#226"
+},
+{
+"file": "Dotto Emoji227.svg",
+"label": "#227"
+},
+{
+"file": "Dotto Emoji228.svg",
+"label": "#228"
+},
+{
+"file": "Dotto Emoji229.svg",
+"label": "#229"
+},
+{
+"file": "Dotto Emoji230.svg",
+"label": "#230"
+},
+{
+"file": "Dotto Emoji231.svg",
+"label": "#231"
+},
+{
+"file": "Dotto Emoji232.svg",
+"label": "#232"
+},
+{
+"file": "Dotto Emoji233.svg",
+"label": "#233"
+},
+{
+"file": "Dotto Emoji234.svg",
+"label": "#234"
+},
+{
+"file": "Dotto Emoji235.svg",
+"label": "#235"
+},
+{
+"file": "Dotto Emoji236.svg",
+"label": "#236"
+},
+{
+"file": "Dotto Emoji237.svg",
+"label": "#237"
+},
+{
+"file": "Dotto Emoji238.svg",
+"label": "#238"
+},
+{
+"file": "Dotto Emoji239.svg",
+"label": "#239"
+},
+{
+"file": "Dotto Emoji240.svg",
+"label": "#240"
+},
+{
+"file": "Dotto Emoji241.svg",
+"label": "#241"
+},
+{
+"file": "Dotto Emoji242.svg",
+"label": "#242"
+},
+{
+"file": "Dotto Emoji243.svg",
+"label": "#243"
+},
+{
+"file": "Dotto Emoji244.svg",
+"label": "#244"
+},
+{
+"file": "Dotto Emoji245.svg",
+"label": "#245"
+},
+{
+"file": "Dotto Emoji246.svg",
+"label": "#246"
+},
+{
+"file": "Dotto Emoji247.svg",
+"label": "#247"
+},
+{
+"file": "Dotto Emoji248.svg",
+"label": "#248"
+},
+{
+"file": "Dotto Emoji249.svg",
+"label": "#249"
+},
+{
+"file": "Dotto Emoji250.svg",
+"label": "#250"
+},
+{
+"file": "Dotto Emoji251.svg",
+"label": "#251"
+},
+{
+"file": "Dotto Emoji252.svg",
+"label": "#252"
+},
+{
+"file": "Dotto Emoji253.svg",
+"label": "#253"
+},
+{
+"file": "Dotto Emoji254.svg",
+"label": "#254"
+},
+{
+"file": "Dotto Emoji255.svg",
+"label": "#255"
+},
+{
+"file": "Dotto Emoji256.svg",
+"label": "#256"
+},
+{
+"file": "Dotto Emoji257.svg",
+"label": "#257"
+},
+{
+"file": "Dotto Emoji258.svg",
+"label": "#258"
+},
+{
+"file": "Dotto Emoji259.svg",
+"label": "#259"
+},
+{
+"file": "Dotto Emoji260.svg",
+"label": "#260"
+},
+{
+"file": "Dotto Emoji261.svg",
+"label": "#261"
+},
+{
+"file": "Dotto Emoji262.svg",
+"label": "#262"
+},
+{
+"file": "Dotto Emoji263.svg",
+"label": "#263"
+},
+{
+"file": "Dotto Emoji264.svg",
+"label": "#264"
+},
+{
+"file": "Dotto Emoji265.svg",
+"label": "#265"
+},
+{
+"file": "Dotto Emoji266.svg",
+"label": "#266"
+},
+{
+"file": "Dotto Emoji267.svg",
+"label": "#267"
+},
+{
+"file": "Dotto Emoji268.svg",
+"label": "#268"
+},
+{
+"file": "Dotto Emoji269.svg",
+"label": "#269"
+},
+{
+"file": "Dotto Emoji270.svg",
+"label": "#270"
+},
+{
+"file": "Dotto Emoji271.svg",
+"label": "#271"
+},
+{
+"file": "Dotto Emoji272.svg",
+"label": "#272"
+},
+{
+"file": "Dotto Emoji273.svg",
+"label": "#273"
+},
+{
+"file": "Dotto Emoji274.svg",
+"label": "#274"
+},
+{
+"file": "Dotto Emoji275.svg",
+"label": "#275"
+},
+{
+"file": "Dotto Emoji276.svg",
+"label": "#276"
+},
+{
+"file": "Dotto Emoji277.svg",
+"label": "#277"
+},
+{
+"file": "Dotto Emoji278.svg",
+"label": "#278"
+},
+{
+"file": "Dotto Emoji279.svg",
+"label": "#279"
+},
+{
+"file": "Dotto Emoji280.svg",
+"label": "#280"
+},
+{
+"file": "Dotto Emoji281.svg",
+"label": "#281"
+},
+{
+"file": "Dotto Emoji282.svg",
+"label": "#282"
+},
+{
+"file": "Dotto Emoji283.svg",
+"label": "#283"
+},
+{
+"file": "Dotto Emoji284.svg",
+"label": "#284"
+},
+{
+"file": "Dotto Emoji285.svg",
+"label": "#285"
+},
+{
+"file": "Dotto Emoji286.svg",
+"label": "#286"
+},
+{
+"file": "Dotto Emoji287.svg",
+"label": "#287"
+},
+{
+"file": "Dotto Emoji288.svg",
+"label": "#288"
+},
+{
+"file": "Dotto Emoji289.svg",
+"label": "#289"
+},
+{
+"file": "Dotto Emoji290.svg",
+"label": "#290"
+},
+{
+"file": "Dotto Emoji291.svg",
+"label": "#291"
+},
+{
+"file": "Dotto Emoji292.svg",
+"label": "#292"
+},
+{
+"file": "Dotto Emoji293.svg",
+"label": "#293"
+},
+{
+"file": "Dotto Emoji294.svg",
+"label": "#294"
+},
+{
+"file": "Dotto Emoji295.svg",
+"label": "#295"
+},
+{
+"file": "Dotto Emoji296.svg",
+"label": "#296"
+},
+{
+"file": "Dotto Emoji297.svg",
+"label": "#297"
+},
+{
+"file": "Dotto Emoji298.svg",
+"label": "#298"
+},
+{
+"file": "Dotto Emoji299.svg",
+"label": "#299"
+},
+{
+"file": "Dotto Emoji300.svg",
+"label": "#300"
+},
+{
+"file": "Dotto Emoji301.svg",
+"label": "#301"
+},
+{
+"file": "Dotto Emoji302.svg",
+"label": "#302"
+},
+{
+"file": "Dotto Emoji303.svg",
+"label": "#303"
+},
+{
+"file": "Dotto Emoji304.svg",
+"label": "#304"
+},
+{
+"file": "Dotto Emoji305.svg",
+"label": "#305"
+},
+{
+"file": "Dotto Emoji306.svg",
+"label": "#306"
+},
+{
+"file": "Dotto Emoji307.svg",
+"label": "#307"
+},
+{
+"file": "Dotto Emoji308.svg",
+"label": "#308"
+},
+{
+"file": "Dotto Emoji309.svg",
+"label": "#309"
+},
+{
+"file": "Dotto Emoji310.svg",
+"label": "#310"
+},
+{
+"file": "Dotto Emoji311.svg",
+"label": "#311"
+},
+{
+"file": "Dotto Emoji312.svg",
+"label": "#312"
+},
+{
+"file": "Dotto Emoji313.svg",
+"label": "#313"
+},
+{
+"file": "Dotto Emoji314.svg",
+"label": "#314"
+},
+{
+"file": "Dotto Emoji315.svg",
+"label": "#315"
+},
+{
+"file": "Dotto Emoji316.svg",
+"label": "#316"
+},
+{
+"file": "Dotto Emoji317.svg",
+"label": "#317"
+},
+{
+"file": "Dotto Emoji318.svg",
+"label": "#318"
+},
+{
+"file": "Dotto Emoji319.svg",
+"label": "#319"
+},
+{
+"file": "Dotto Emoji320.svg",
+"label": "#320"
+},
+{
+"file": "Dotto Emoji321.svg",
+"label": "#321"
+},
+{
+"file": "Dotto Emoji322.svg",
+"label": "#322"
+},
+{
+"file": "Dotto Emoji323.svg",
+"label": "#323"
+},
+{
+"file": "Dotto Emoji324.svg",
+"label": "#324"
+},
+{
+"file": "Dotto Emoji325.svg",
+"label": "#325"
+},
+{
+"file": "Dotto Emoji326.svg",
+"label": "#326"
+},
+{
+"file": "Dotto Emoji327.svg",
+"label": "#327"
+},
+{
+"file": "Dotto Emoji328.svg",
+"label": "#328"
+},
+{
+"file": "Dotto Emoji329.svg",
+"label": "#329"
+},
+{
+"file": "Dotto Emoji330.svg",
+"label": "#330"
+},
+{
+"file": "Dotto Emoji331.svg",
+"label": "#331"
+},
+{
+"file": "Dotto Emoji332.svg",
+"label": "#332"
+},
+{
+"file": "Dotto Emoji333.svg",
+"label": "#333"
+},
+{
+"file": "Dotto Emoji334.svg",
+"label": "#334"
+},
+{
+"file": "Dotto Emoji335.svg",
+"label": "#335"
+},
+{
+"file": "Dotto Emoji336.svg",
+"label": "#336"
+},
+{
+"file": "Dotto Emoji337.svg",
+"label": "#337"
+},
+{
+"file": "Dotto Emoji338.svg",
+"label": "#338"
+},
+{
+"file": "Dotto Emoji339.svg",
+"label": "#339"
+},
+{
+"file": "Dotto Emoji340.svg",
+"label": "#340"
+},
+{
+"file": "Dotto Emoji341.svg",
+"label": "#341"
+},
+{
+"file": "Dotto Emoji342.svg",
+"label": "#342"
+},
+{
+"file": "Dotto Emoji343.svg",
+"label": "#343"
+},
+{
+"file": "Dotto Emoji344.svg",
+"label": "#344"
+},
+{
+"file": "Dotto Emoji345.svg",
+"label": "#345"
+},
+{
+"file": "Dotto Emoji346.svg",
+"label": "#346"
+},
+{
+"file": "Dotto Emoji347.svg",
+"label": "#347"
+},
+{
+"file": "Dotto Emoji348.svg",
+"label": "#348"
+},
+{
+"file": "Dotto Emoji349.svg",
+"label": "#349"
+},
+{
+"file": "Dotto Emoji350.svg",
+"label": "#350"
+},
+{
+"file": "Dotto Emoji351.svg",
+"label": "#351"
+},
+{
+"file": "Dotto Emoji352.svg",
+"label": "#352"
+},
+{
+"file": "Dotto Emoji353.svg",
+"label": "#353"
+},
+{
+"file": "Dotto Emoji354.svg",
+"label": "#354"
+},
+{
+"file": "Dotto Emoji355.svg",
+"label": "#355"
+},
+{
+"file": "Dotto Emoji356.svg",
+"label": "#356"
+},
+{
+"file": "Dotto Emoji357.svg",
+"label": "#357"
+},
+{
+"file": "Dotto Emoji358.svg",
+"label": "#358"
+},
+{
+"file": "Dotto Emoji359.svg",
+"label": "#359"
+},
+{
+"file": "Dotto Emoji360.svg",
+"label": "#360"
+},
+{
+"file": "Dotto Emoji361.svg",
+"label": "#361"
+},
+{
+"file": "Dotto Emoji362.svg",
+"label": "#362"
+},
+{
+"file": "Dotto Emoji363.svg",
+"label": "#363"
+},
+{
+"file": "Dotto Emoji364.svg",
+"label": "#364"
+},
+{
+"file": "Dotto Emoji365.svg",
+"label": "#365"
+},
+{
+"file": "Dotto Emoji366.svg",
+"label": "#366"
+},
+{
+"file": "Dotto Emoji367.svg",
+"label": "#367"
+},
+{
+"file": "Dotto Emoji368.svg",
+"label": "#368"
+},
+{
+"file": "Dotto Emoji369.svg",
+"label": "#369"
+}
+]
+}

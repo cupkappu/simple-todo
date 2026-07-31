@@ -34,6 +34,7 @@ Remote-User: <username>
 | `owner` | string | 所属用户（由 `Remote-User` 决定，不可通过 API 修改） |
 | `title` | string | 标题，必填，≤200 字符 |
 | `notes` | string \| null | 备注，≤5000 字符，支持 Markdown 与 GFM 任务列表 |
+| `emoji` | string \| null | 像素风 emoji（Dotto Emoji SVG 文件名，如 `winking_face.svg`） |
 | `priority` | `"low"` \| `"medium"` \| `"high"` | 优先级，默认 `"medium"` |
 | `due_date` | string \| null | 截止日期，格式 `YYYY-MM-DD` |
 | `completed` | 0 \| 1 | 完成状态（API 接受 boolean，响应为 0/1） |

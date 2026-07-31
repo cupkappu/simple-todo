@@ -39,6 +39,7 @@ Create a todo.
 | ---------- | -------- | ------------------------------------- | -------------------------------------------- |
 | `title`    | ✓        | string                                | ≤ 200 chars, non-whitespace.                 |
 | `notes`    |          | string \| null                        | ≤ 5000 chars. Markdown with GFM task lists.  |
+| `emoji`    |          | string \| null                        | Pixel-art emoji filename (Dotto Emoji).       |
 | `priority` |          | `"low"` \| `"medium"` \| `"high"`     | Default `"medium"`.                          |
 | `due_date` |          | string \| null                        | `YYYY-MM-DD`.                                |
 
@@ -70,6 +71,7 @@ Partial update. Only the fields present in the body are touched.
 | ---------- | ------------------------------------- | -------------------------------------------- |
 | `title`    | string                                | ≤ 200 chars.                                 |
 | `notes`    | string \| null                        | ≤ 5000 chars. `null` clears the field.       |
+| `emoji`    | string \| null                        | Pixel-art emoji filename. `null` clears it.  |
 | `priority` | `"low"` \| `"medium"` \| `"high"`     |                                              |
 | `due_date` | string \| null                        | `YYYY-MM-DD`. `null` clears the field.       |
 | `completed`| boolean                               | Mark complete or incomplete.                 |

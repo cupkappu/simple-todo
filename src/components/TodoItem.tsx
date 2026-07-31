@@ -1,6 +1,7 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { MarkdownNote } from '@/components/MarkdownNote';
+import { EmojiPicker } from '@/components/EmojiPicker';
 import type { Todo, Priority } from '@/lib/types';
 
 const PRIORITIES: { value: Priority; color: string; text: string }[] = [
@@ -166,6 +167,7 @@ export function TodoItem({
   const [draft, setDraft] = useState({
     title: todo.title,
     notes: todo.notes ?? '',
+    emoji: todo.emoji ?? null,
     priority: todo.priority,
     due_date: todo.due_date ?? '',
   });
@@ -181,13 +183,14 @@ export function TodoItem({
       setDraft({
         title: todo.title,
         notes: todo.notes ?? '',
+        emoji: todo.emoji ?? null,
         priority: todo.priority,
         due_date: todo.due_date ?? '',
       });
       setNotesDraft(todo.notes ?? '');
       setNotesPreview(true);
     }
-  }, [todo.id, todo.title, todo.notes, todo.priority, todo.due_date, editing]);
+  }, [todo.id, todo.title, todo.notes, todo.emoji, todo.priority, todo.due_date, editing]);
 
   const done = todo.completed === 1;
   const overdue = isOverdue(todo);
@@ -198,6 +201,7 @@ export function TodoItem({
     await onUpdate(todo.id, {
       title: draft.title.trim() || todo.title,
       notes: draft.notes.trim() || null,
+      emoji: draft.emoji,
       priority: draft.priority,
       due_date: draft.due_date || null,
     });
@@ -208,6 +212,7 @@ export function TodoItem({
     setDraft({
       title: todo.title,
       notes: todo.notes ?? '',
+      emoji: todo.emoji ?? null,
       priority: todo.priority,
       due_date: todo.due_date ?? '',
     });
@@ -325,6 +330,10 @@ export function TodoItem({
                 ×
               </button>
             )}
+            <EmojiPicker
+              value={draft.emoji}
+              onPick={(f) => setDraft((d) => ({ ...d, emoji: f }))}
+            />
             <div className="flex-1" />
             <button
               type="button"
@@ -372,6 +381,16 @@ export function TodoItem({
           {/* main content */}
           <div className="flex-1 min-w-0 p-3">
             <div className="flex items-baseline gap-2 flex-wrap">
+              {todo.emoji && (
+                <img
+                  src={`/emoji/dotto/${encodeURIComponent(todo.emoji)}`}
+                  width={16}
+                  height={16}
+                  alt=""
+                  className="shrink-0 self-center"
+                  style={{ imageRendering: 'pixelated' }}
+                />
+              )}
               <span
                 className={`text-[18px] leading-[1.4] break-words font-bold ${showDone ? 'line-through' : ''} ${done && !isAnimatingComplete ? 'text-pixel-ink/60' : ''}`}
                 style={

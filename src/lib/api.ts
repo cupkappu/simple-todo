@@ -13,6 +13,7 @@ export async function fetchTodos(): Promise<{ todos: Todo[]; stats: Stats }> {
 export async function createTodoApi(input: {
   title: string;
   notes?: string | null;
+  emoji?: string | null;
   priority?: Priority;
   due_date?: string | null;
 }): Promise<Todo> {
@@ -29,6 +30,7 @@ export async function updateTodoApi(
   patch: Partial<{
     title: string;
     notes: string | null;
+    emoji: string | null;
     priority: Priority;
     due_date: string | null;
     completed: boolean;

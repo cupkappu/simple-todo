@@ -4,6 +4,7 @@ export interface Todo {
   id: number;
   title: string;
   notes: string | null;
+  emoji: string | null;
   priority: Priority;
   due_date: string | null;
   completed: number; // 0 | 1

@@ -8,6 +8,7 @@
 - 拖拽排序 · 过滤 · 粒子动效
 - 行级隔离 · PWA 可安装
 - 支持 Markdown 备注与 GFM 任务列表
+- 369 个像素风 emoji（Dotto Emoji）
 
 [快速开始](guide.zh.md)
 [API 文档](api/overview.zh.md)

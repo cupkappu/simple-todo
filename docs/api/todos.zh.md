@@ -38,6 +38,7 @@
 |---|---|---|---|
 | `title` | ✓ | string | ≤200 字符，非空白 |
 | `notes` | | string \| null | ≤5000 字符，支持 Markdown 与 GFM 任务列表 |
+| `emoji` | | string \| null | 像素风 emoji 文件名（Dotto Emoji） |
 | `priority` | | `"low"` \| `"medium"` \| `"high"` | 默认 `"medium"` |
 | `due_date` | | string \| null | `YYYY-MM-DD` |
 
@@ -67,6 +68,7 @@
 |---|---|---|
 | `title` | string | ≤200 字符 |
 | `notes` | string \| null | ≤5000 字符；传 `null` 清空 |
+| `emoji` | string \| null | 像素风 emoji 文件名；传 `null` 清除 |
 | `priority` | `"low"` \| `"medium"` \| `"high"` | |
 | `due_date` | string \| null | `YYYY-MM-DD`；传 `null` 清空 |
 | `completed` | boolean | 完成/取消完成 |

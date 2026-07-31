@@ -8,6 +8,7 @@
 - Drag to reorder · Filter · Particle effects
 - Per-user isolation · Trusted-header SSO
 - Markdown notes with GFM task lists
+- 369 pixel-art emojis (Dotto Emoji)
 
 [Get Started](guide.md)
 [API Docs](api/overview.md)

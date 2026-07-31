@@ -9,6 +9,7 @@ export interface Todo {
   owner: string;
   title: string;
   notes: string | null;
+  emoji: string | null; // Dotto Emoji SVG filename, e.g. "winking_face.svg"
   priority: Priority;
   due_date: string | null; // YYYY-MM-DD
   completed: number; // 0 | 1
@@ -32,6 +33,7 @@ export function getDb(): Database.Database {
       owner TEXT NOT NULL DEFAULT '',
       title TEXT NOT NULL,
       notes TEXT,
+      emoji TEXT,
       priority TEXT NOT NULL DEFAULT 'medium',
       due_date TEXT,
       completed INTEGER NOT NULL DEFAULT 0,
@@ -48,6 +50,10 @@ export function getDb(): Database.Database {
   if (!cols.some((c) => c.name === 'owner')) {
     db.exec(`ALTER TABLE todos ADD COLUMN owner TEXT NOT NULL DEFAULT ''`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_todos_owner ON todos(owner)`);
+  }
+  // Schema migration for DBs that predate the emoji column.
+  if (!cols.some((c) => c.name === 'emoji')) {
+    db.exec(`ALTER TABLE todos ADD COLUMN emoji TEXT`);
   }
   // Backfill legacy rows (owner='') into a designated user, if configured.
   const legacyAssignee = process.env.LEGACY_OWNER;

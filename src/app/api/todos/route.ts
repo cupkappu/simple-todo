@@ -35,9 +35,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'title_required' }, { status: 400 });
     }
     const notes = parseString(b.notes, 5000);
+    const emoji = parseString(b.emoji, 100);
     const todo = createTodo(owner, {
       title,
       notes,
+      emoji,
       priority: parsePriority(b.priority),
       due_date: parseDate(b.due_date),
     });

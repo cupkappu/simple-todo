@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState, type FormEvent } from 'react';
+import { EmojiPicker } from '@/components/EmojiPicker';
 import type { Priority } from '@/lib/types';
 
 const PRIORITIES: { value: Priority; color: string }[] = [
@@ -9,9 +10,10 @@ const PRIORITIES: { value: Priority; color: string }[] = [
 ];
 
 
-export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: string | null; priority: Priority; due_date: string | null }) => Promise<void> }) {
+export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: string | null; emoji: string | null; priority: Priority; due_date: string | null }) => Promise<void> }) {
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
+  const [emoji, setEmoji] = useState<string | null>(null);
   const [showNotes, setShowNotes] = useState(false);
   const [priority, setPriority] = useState<Priority>('medium');
   const [due, setDue] = useState('');
@@ -31,9 +33,10 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
     setTimeout(() => setSubmitBounce(false), 220);
     setTimeout(() => setFlashing(false), 320);
     try {
-      await onAdd({ title: t, notes: notes.trim() || null, priority, due_date: due || null });
+      await onAdd({ title: t, notes: notes.trim() || null, emoji, priority, due_date: due || null });
       setTitle('');
       setNotes('');
+      setEmoji(null);
       setDue('');
       setShowNotes(false);
       setPriority('medium');
@@ -120,6 +123,10 @@ export function TodoInput({ onAdd }: { onAdd: (input: { title: string; notes: st
             ×
           </button>
         )}
+
+        <div className="border-l-[3px] border-pixel-ink flex items-stretch">
+          <EmojiPicker value={emoji} onPick={setEmoji} />
+        </div>
 
         <button
           type="button"

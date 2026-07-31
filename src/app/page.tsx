@@ -59,7 +59,7 @@ export default function HomePage() {
   }, [refresh]);
 
   const handleAdd = useCallback(
-    async (input: { title: string; notes: string | null; priority: Priority; due_date: string | null }) => {
+    async (input: { title: string; notes: string | null; emoji: string | null; priority: Priority; due_date: string | null }) => {
       const before = await (await fetch('/api/todos', { cache: 'no-store' })).json() as { todos: Todo[] };
       await createTodoApi(input);
       const after = await fetchTodos();
