@@ -15,13 +15,17 @@ import type { Todo, Stats, Priority } from '@/lib/types';
 export default function HomePage() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [stats, setStats] = useState<Stats>({ total: 0, done: 0, pending: 0 });
-  const [filter, setFilter] = useState<Filter>('pending');
+  const [filter, setFilter] = useState<Filter>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dragId, setDragId] = useState<number | null>(null);
   const [overId, setOverId] = useState<number | null>(null);
   const [newIds, setNewIds] = useState<Set<number>>(new Set());
   const [leavingIds, setLeavingIds] = useState<Set<number>>(new Set());
+  // IDs that just completed — kept visible briefly so the completion animation
+  // can finish (line-through draw, particles, row pop) before fading out.
+  // Only meaningful in 'pending' filter; harmless in 'all' / 'done'.
+  const [completingIds, setCompletingIds] = useState<Set<number>>(new Set());
   const [initialReveal, setInitialReveal] = useState(true);
   const [filterKey, setFilterKey] = useState(0);
 
@@ -75,6 +79,18 @@ export default function HomePage() {
       } catch {
         refresh();
       }
+      // When completing, pin the id so it stays in the 'pending' filter long
+      // enough for the completion animation to play out before fading out.
+      if (completed) {
+        setCompletingIds(prev => new Set(prev).add(id));
+        setTimeout(() => {
+          setCompletingIds(prev => {
+            const next = new Set(prev);
+            next.delete(id);
+            return next;
+          });
+        }, 900);
+      }
     },
     [refresh]
   );
@@ -125,10 +141,14 @@ export default function HomePage() {
   );
 
   const visible = useMemo(() => {
-    if (filter === 'pending') return todos.filter((t) => t.completed === 0);
+    if (filter === 'pending') {
+      // Hide completed items, but keep recently-completed ones so the
+      // completion animation can play out (~900ms).
+      return todos.filter((t) => t.completed === 0 || completingIds.has(t.id));
+    }
     if (filter === 'done') return todos.filter((t) => t.completed === 1);
     return todos;
-  }, [todos, filter]);
+  }, [todos, filter, completingIds]);
 
   function changeFilter(f: Filter) {
     setFilter(f);
@@ -182,6 +202,7 @@ export default function HomePage() {
           {visible.map((t) => {
             const isNew = newIds.has(t.id);
             const isLeaving = leavingIds.has(t.id);
+            const isCompleting = completingIds.has(t.id);
             const animClass = isLeaving ? 'animate-pixel-slide-out' : '';
             return (
               <li
@@ -204,16 +225,12 @@ export default function HomePage() {
                   if (sIdx < 0 || tIdx < 0) return;
                   const next = active.slice();
                   const [moved] = next.splice(sIdx, 1);
-                  // Drop ON item t = place moved at t's original position (push t down).
-                  // After splicing source out, items after sIdx shift left by 1.
-                  // The original tIdx is already the correct insertion point in
-                  // both dragging-up and dragging-down directions.
                   next.splice(tIdx, 0, moved);
                   setTodos([...next, ...done]);
                   reorderTodosApi(next.map((x) => x.id)).then(() => {}).catch(() => refresh());
                 }}
                 onDragEnd={() => { setDragId(null); setOverId(null); }}
-                className={`${isLeaving ? 'animate-pixel-slide-out' : ''} ${isNew ? 'animate-pixel-drop-bounce' : ''}`}
+                className={`${isLeaving ? 'animate-pixel-slide-out' : ''} ${isNew ? 'animate-pixel-drop-bounce' : ''} ${isCompleting ? 'animate-pixel-fade-out' : ''}`}
               >
                 <TodoItem
                   todo={t}

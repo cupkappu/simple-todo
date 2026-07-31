@@ -265,6 +265,14 @@ export function TodoItem({
             )}
           </button>
 
+          {/* priority stripe — vertical color bar (green/yellow/red) */}
+          <div className={`relative w-2 shrink-0 bg-pixel-ink/80 overflow-hidden`} aria-hidden>
+            <div
+              className={`absolute inset-0 ${PRIORITIES.find(p => p.value === todo.priority)?.color} ${isNew ? 'animate-pixel-stripe-grow origin-bottom' : ''} ${done ? 'opacity-40' : ''}`}
+            />
+          </div>
+
+
           {/* main content */}
           <div className="flex-1 min-w-0 p-3">
             <div className="flex items-baseline gap-2 flex-wrap">
