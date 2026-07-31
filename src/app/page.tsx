@@ -165,8 +165,16 @@ export default function HomePage() {
     return todos;
   }, [todos, filter, completingIds]);
 
-  // FLIP animation: when a todo is removed from the visible list,
-  // items below it slide up smoothly to fill the gap.
+  // FLIP animation via the Web Animations API. When a todo is removed
+  // from the visible list (or reordered by drag), items animate from their
+  // previous position to the new one in BOTH directions.
+  //
+  // Why WAAPI instead of CSS transitions: setting transform(delta) and then
+  // transform(0) inside the same synchronous layout-effect means the browser
+  // never renders the delta state — the transition starts from the previous
+  // frame's (untransformed) position, so the animation silently no-ops in
+  // one direction. element.animate() takes an explicit from keyframe and is
+  // deterministic regardless of frame timing.
   useLayoutEffect(() => {
     const ul = listRef.current;
     if (!ul) return;
@@ -175,21 +183,24 @@ export default function HomePage() {
       const id = li.dataset.id;
       if (id) current.set(id, li.offsetTop);
     });
-    // For items still present that moved (e.g. below a removed one),
-    // animate from their previous position to the new one.
+
     current.forEach((top, id) => {
       const prev = lastPositions.current.get(id);
       if (prev === undefined || prev === top) return;
-      const delta = prev - top; // positive when item moved up
+      const delta = prev - top;
+      if (delta === 0) return;
       const li = ul.querySelector<HTMLLIElement>(`li[data-id="${id}"]`);
-      if (!li || delta === 0) return;
-      li.style.transition = 'none';
-      li.style.transform = `translateY(${delta}px)`;
-      requestAnimationFrame(() => {
-        li.style.transition = 'transform 180ms steps(4, end)';
-        li.style.transform = 'translateY(0)';
-      });
+      if (!li) return;
+      // Animate from the old offset to the final position, pixel-stepped.
+      li.animate(
+        [
+          { transform: `translateY(${delta}px)` },
+          { transform: 'translateY(0px)' },
+        ],
+        { duration: 180, easing: 'steps(4, end)' }
+      );
     });
+
     lastPositions.current = current;
   }, [visible, filterKey]);
 

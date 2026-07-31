@@ -10,7 +10,10 @@ import { NextResponse } from 'next/server';
  * access to anyone claiming a username.
  */
 export function getCurrentUser(): string | null {
-  if (process.env.TRUST_PROXY_AUTH !== '1') return null;
+  if (process.env.TRUST_PROXY_AUTH !== '1') {
+    // Dev mode without a reverse proxy: single-user fallback.
+    return process.env.DEV_USER || 'dev';
+  }
   const h = headers();
   const candidates = [
     h.get('remote-user'),
