@@ -297,4 +297,57 @@ body::before {
     width: 70%;
     text-align: center;
   }
+
+  /* ---- 大尺寸侧栏开关（替代 docsify 默认的 22px 细条） ---- */
+  /* 整个 toggle 区变成左上角 48×48 的方块按钮 */
+  .sidebar-toggle {
+    width: 48px !important;
+    height: 48px !important;
+    top: 12px !important;
+    bottom: auto !important;
+    left: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 内部汉堡按钮：白底 + 像素蓝边框 + 硬阴影，像一个真正的开关 */
+  .sidebar-toggle-button {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    margin-left: 8px !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #1a1736 !important;
+    border: 2px solid #1a1736 !important;
+    box-shadow: 3px 3px 0 0 #1a1736;
+    gap: 5px !important;
+    transition: transform 80ms ease, box-shadow 80ms ease;
+  }
+  .sidebar-toggle-button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 #1a1736;
+  }
+  /* 三横线 icon：6×2 的实心像素方块（替换默认的 4px 圆点） */
+  .sidebar-toggle-button span {
+    width: 18px !important;
+    height: 3px !important;
+    border-radius: 0 !important;
+    background: #1a1736 !important;
+    display: block !important;
+    margin: 0 !important;
+  }
+  .sidebar-toggle-button span:nth-child(2) { margin: 0 !important; }
+
+  /* 侧栏打开时，给主内容加一层半透明遮罩，点遮罩也能关 */
+  body:has(.sidebar.show) main {
+    position: relative;
+  }
+  body:has(.sidebar.show) main::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 23, 54, 0.45);
+    z-index: calc(var(--z-sidebar-toggle, 50) - 1);
+  }
 }
