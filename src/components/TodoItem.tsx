@@ -350,14 +350,6 @@ export function TodoItem({
                 <path d="M4 13 L9 18 L20 6" fill="none" stroke="#1a1736" strokeWidth="4" strokeLinecap="square" strokeLinejoin="miter" strokeDasharray="24" strokeDashoffset={isAnimatingComplete ? '0' : '0'} />
               </svg>
             )}
-            {isAnimatingComplete && (
-              <>
-                <span className="absolute left-1/2 top-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-tl pointer-events-none" aria-hidden />
-                <span className="absolute left-1/2 top-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-tr pointer-events-none" aria-hidden />
-                <span className="absolute left-1/2 top-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-bl pointer-events-none" aria-hidden />
-                <span className="absolute left-1/2 top-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-br pointer-events-none" aria-hidden />
-              </>
-            )}
           </button>
 
           {/* priority stripe */}

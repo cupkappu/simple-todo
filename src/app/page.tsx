@@ -26,6 +26,9 @@ export default function HomePage() {
   // can finish (line-through draw, particles, row pop) before fading out.
   // Only meaningful in 'pending' filter; harmless in 'all' / 'done'.
   const [completingIds, setCompletingIds] = useState<Set<number>>(new Set());
+  // Particle bursts rendered outside the list so they survive item removal.
+  const [particles, setParticles] = useState<{ key: number; x: number; y: number }[]>([]);
+  const particleKeyRef = useRef(0);
   const [initialReveal, setInitialReveal] = useState(true);
   const [filterKey, setFilterKey] = useState(0);
 
@@ -81,6 +84,18 @@ export default function HomePage() {
         // 1) Mark as "animating completion" immediately so the row stays
         //    visible in 'pending' and the TodoItem plays its animation.
         setCompletingIds(prev => new Set(prev).add(id));
+        // Spawn particle burst at the checkbox position (independent of the
+        // row — the row may disappear before the particles finish flying).
+        const li = document.querySelector(`li[data-id="${id}"]`);
+        const btn = li?.querySelector('button[aria-label="Mark complete"]');
+        if (btn) {
+          const r = btn.getBoundingClientRect();
+          const key = ++particleKeyRef.current;
+          setParticles(prev => [...prev, { key, x: r.left + r.width / 2, y: r.top + r.height / 2 }]);
+          setTimeout(() => {
+            setParticles(prev => prev.filter(p => p.key !== key));
+          }, 1000);
+        }
         // 2) After the click animation finishes, actually commit completed=1.
         setTimeout(() => {
           setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: 1 } : t)));
@@ -285,7 +300,7 @@ export default function HomePage() {
                   reorderTodosApi(next.map((x) => x.id)).then(() => {}).catch(() => refresh());
                 }}
                 onDragEnd={() => { setDragId(null); setOverId(null); }}
-                className={`${isLeaving ? 'animate-pixel-slide-out' : ''} ${isNew ? 'animate-pixel-drop-bounce' : ''} ${isCompleting ? 'animate-pixel-fade-out' : ''}`}
+                className={`${isLeaving ? 'animate-pixel-slide-out' : ''} ${isNew ? 'animate-pixel-drop-bounce' : ''}`}
               >
                 <TodoItem
                   todo={t}
@@ -303,6 +318,20 @@ export default function HomePage() {
           })}
         </ul>
       )}
+
+      {/* particle bursts — fixed overlay, independent of list rows */}
+      {particles.map(p => (
+        <div
+          key={p.key}
+          className="pointer-events-none fixed z-50"
+          style={{ left: p.x, top: p.y }}
+        >
+          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-tl" />
+          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-tr" />
+          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-bl" />
+          <span className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-pixel-green border-2 border-pixel-ink animate-pixel-particle-br" />
+        </div>
+      ))}
     </main>
   );
 }
