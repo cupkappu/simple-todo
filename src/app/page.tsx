@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TodoInput } from '@/components/TodoInput';
 import { TodoItem } from '@/components/TodoItem';
 import { FilterBar, type Filter } from '@/components/FilterBar';
@@ -28,6 +28,12 @@ export default function HomePage() {
   const [completingIds, setCompletingIds] = useState<Set<number>>(new Set());
   const [initialReveal, setInitialReveal] = useState(true);
   const [filterKey, setFilterKey] = useState(0);
+
+  // FLIP animation: when a todo is removed from the visible list,
+  // items below it slide up smoothly to fill the gap.
+  const listRef = useRef<HTMLUListElement>(null);
+  const lastPositions = useRef<Map<string, number>>(new Map());
+
 
   const refresh = useCallback(async () => {
     try {
@@ -159,6 +165,34 @@ export default function HomePage() {
     return todos;
   }, [todos, filter, completingIds]);
 
+  // FLIP animation: when a todo is removed from the visible list,
+  // items below it slide up smoothly to fill the gap.
+  useLayoutEffect(() => {
+    const ul = listRef.current;
+    if (!ul) return;
+    const current = new Map<string, number>();
+    ul.querySelectorAll<HTMLLIElement>('li').forEach((li) => {
+      const id = li.dataset.id;
+      if (id) current.set(id, li.offsetTop);
+    });
+    // For items still present that moved (e.g. below a removed one),
+    // animate from their previous position to the new one.
+    current.forEach((top, id) => {
+      const prev = lastPositions.current.get(id);
+      if (prev === undefined || prev === top) return;
+      const delta = prev - top; // positive when item moved up
+      const li = ul.querySelector<HTMLLIElement>(`li[data-id="${id}"]`);
+      if (!li || delta === 0) return;
+      li.style.transition = 'none';
+      li.style.transform = `translateY(${delta}px)`;
+      requestAnimationFrame(() => {
+        li.style.transition = 'transform 180ms steps(4, end)';
+        li.style.transform = 'translateY(0)';
+      });
+    });
+    lastPositions.current = current;
+  }, [visible, filterKey]);
+
   function changeFilter(f: Filter) {
     setFilter(f);
     setFilterKey(k => k + 1);
@@ -207,7 +241,7 @@ export default function HomePage() {
           </p>
         </div>
       ) : (
-        <ul key={filterKey} className="flex flex-col gap-2 sm:gap-3 animate-pixel-fade-in">
+        <ul ref={listRef} key={filterKey} className="flex flex-col gap-2 sm:gap-3 animate-pixel-fade-in">
           {visible.map((t) => {
             const isNew = newIds.has(t.id);
             const isLeaving = leavingIds.has(t.id);
@@ -216,6 +250,7 @@ export default function HomePage() {
             return (
               <li
                 key={t.id}
+                data-id={String(t.id)}
                 draggable={t.completed === 0}
                 onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(t.id)); setDragId(t.id); }}
                 onDragOver={(e) => { if (t.completed === 0) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setOverId(t.id); } }}
