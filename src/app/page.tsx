@@ -15,7 +15,7 @@ import type { Todo, Stats, Priority } from '@/lib/types';
 export default function HomePage() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [stats, setStats] = useState<Stats>({ total: 0, done: 0, pending: 0 });
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>('pending');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dragId, setDragId] = useState<number | null>(null);
