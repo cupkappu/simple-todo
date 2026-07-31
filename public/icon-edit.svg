@@ -1,22 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" width="16" height="16">
-  <!-- Short cute pencil, top-right to bottom-left, chunky proportions -->
-  <!-- Eraser cap (chunky pink at top) -->
-  <rect x="20" y="2"  width="10" height="5" fill="#1a1736"/>
-  <rect x="22" y="4"  width="6"  height="1" fill="#ffffff"/>
-  <!-- Metal ferrule (wider black band) -->
-  <rect x="17" y="7"  width="13" height="3" fill="#1a1736"/>
-  <!-- Pencil body (chunky diagonal stripes via stair-step) -->
-  <rect x="13" y="10" width="15" height="3" fill="#1a1736"/>
-  <rect x="15" y="10" width="13" height="3" fill="#ffffff"/>
-  <rect x="11" y="13" width="15" height="3" fill="#1a1736"/>
-  <rect x="13" y="13" width="13" height="3" fill="#ffffff"/>
-  <rect x="9"  y="16" width="15" height="3" fill="#1a1736"/>
-  <rect x="11" y="16" width="13" height="3" fill="#ffffff"/>
-  <rect x="7"  y="19" width="15" height="3" fill="#1a1736"/>
-  <rect x="9"  y="19" width="13" height="3" fill="#ffffff"/>
-  <!-- Pencil tip (sharp black triangle at bottom-left) -->
-  <rect x="5"  y="22" width="2"  height="2" fill="#1a1736"/>
-  <rect x="3"  y="24" width="2"  height="2" fill="#1a1736"/>
-  <rect x="2"  y="26" width="2"  height="2" fill="#1a1736"/>
-  <rect x="2"  y="28" width="2"  height="2" fill="#1a1736"/>
+  <!-- Horizontal pencil, tip pointing down-right (classic edit icon) -->
+  <!-- Pencil tip (right side, pointing down) -->
+  <rect x="22" y="14" width="4" height="2" fill="#1a1736"/>
+  <rect x="26" y="16" width="4" height="2" fill="#1a1736"/>
+  <rect x="26" y="18" width="4" height="2" fill="#1a1736"/>
+  <rect x="22" y="20" width="4" height="2" fill="#1a1736"/>
+  <!-- Body (thick horizontal bar) -->
+  <rect x="4"  y="12" width="22" height="10" fill="#1a1736"/>
+  <!-- White interior line (pencil core highlight) -->
+  <rect x="6"  y="15" width="18" height="4" fill="#ffffff"/>
+  <!-- Metal ferrule band -->
+  <rect x="10" y="12" width="2" height="10" fill="#ffffff"/>
+  <!-- Eraser cap (left side, taller) -->
+  <rect x="2"  y="10" width="4" height="14" fill="#1a1736"/>
 </svg>
