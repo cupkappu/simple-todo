@@ -3,12 +3,20 @@ node_modules/
 out/
 *.log
 .env*.local
+
+# Local secrets (this repository is public): ignore real env files, keep the template.
+.env
+.env.*
+!.env.example
 .DS_Store
 data/*.db
 data/*.db-journal
 data/*.db-shm
 data/*.db-wal
 .backups/
+
+# Personal backup archive kept locally by the owner; never commit.
+2026-08-13T14-16-45.835+08-00-openclaw-backup.tar.gz
 public/fonts/.galmuri-backup/
 
 # TypeScript incremental build cache (auto-generated; not source)
