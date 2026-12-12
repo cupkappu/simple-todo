@@ -11,6 +11,10 @@ services:
       NODE_ENV: production
       TRUST_PROXY_AUTH: "1"   # required: trust Remote-User from reverse proxy
       LEGACY_OWNER: cup       # on first run after schema migration, assign orphan todos to user "cup"
+      # Agent (Offy) bearer access: requests with a matching Authorization
+      # header are scoped to AGENT_OWNER. Leave AGENT_TOKEN unset to disable.
+      AGENT_TOKEN: ${AGENT_TOKEN:-}
+      AGENT_OWNER: ${AGENT_OWNER:-cup}
     volumes:
       - todo-data:/app/data
     healthcheck:

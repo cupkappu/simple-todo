@@ -1,4 +1,5 @@
 import { getDb, type Todo, type Priority, attachTagsToTodos, setTodoTags } from './db';
+import { broadcastTodosChanged } from './sse';
 
 type TodoRow = Omit<Todo, 'tags'>;
 
@@ -55,7 +56,9 @@ export function createTodo(
   );
   const todoId = Number(info.lastInsertRowid);
   if (input.tags && input.tags.length > 0) setTodoTags(owner, todoId, input.tags);
-  return getTodo(owner, todoId);
+  const todo = getTodo(owner, todoId);
+  broadcastTodosChanged(owner);
+  return todo;
 }
 
 
@@ -118,7 +121,9 @@ export function updateTodo(
       .prepare(`UPDATE todos SET ${fields.join(', ')} WHERE id = ? AND owner = ?`)
       .run(...values);
   }
-  return getTodo(owner, id);
+  const todo = getTodo(owner, id);
+  broadcastTodosChanged(owner);
+  return todo;
 }
 
 
@@ -126,6 +131,7 @@ export function deleteTodo(owner: string, id: number): void {
   // Ensure ownership before delete
   getTodo(owner, id);
   getDb().prepare(`DELETE FROM todos WHERE id = ? AND owner = ?`).run(id, owner);
+  broadcastTodosChanged(owner);
 }
 
 export function reorderTodos(owner: string, orderedIds: number[]): void {
@@ -137,6 +143,7 @@ export function reorderTodos(owner: string, orderedIds: number[]): void {
     ids.forEach((id, idx) => stmt.run(idx, id, owner));
   });
   tx(orderedIds);
+  broadcastTodosChanged(owner);
 }
 
 export function getStats(owner: string): { total: number; done: number; pending: number } {
