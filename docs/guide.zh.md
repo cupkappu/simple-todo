@@ -38,6 +38,8 @@ compose 文件将 host `3001` 映射到容器 `3000`（本机 3000 被占用）�
 | `DEV_USER` | 否 | `dev` | 单用户模式下的用户名 |
 | `DB_PATH` | 否 | `./data/todo.db` | SQLite 文件路径 |
 | `LEGACY_OWNER` | 否 | — | 首次迁移时把旧数据（owner 为空）归到指定用户 |
+| `AGENT_TOKEN` | 否 | — | agent／机器访问用的 bearer token，请求归属 `AGENT_OWNER` |
+| `AGENT_OWNER` | 否 | `cup` | token 请求的归属用户（回退 `LEGACY_OWNER`） |
 | `PORT` | 否 | `3000` | 覆盖容器内监听端口 |
 
 ## 反向代理配置（Authelia）

@@ -81,6 +81,8 @@ local run.
 | `DEV_USER`          | no       | `dev`            | Username used in single-user (no-proxy) dev mode.                            |
 | `DB_PATH`           | no       | `./data/todo.db` | SQLite file location. The directory is created if missing.                   |
 | `LEGACY_OWNER`      | no       | —                | On first boot, assign any pre-migration rows (owner = `''`) to this user.   |
+| `AGENT_TOKEN`       | no       | —                | Bearer token for agent/machine access; requests act as `AGENT_OWNER`.       |
+| `AGENT_OWNER`       | no       | `cup`            | Owner assigned to bearer-token requests (falls back to `LEGACY_OWNER`).     |
 | `PORT`              | no       | `3000`           | Override the listen port inside the container.                              |
 
 ## Tech stack
@@ -131,9 +133,16 @@ at <https://cupkappu.github.io/simple-todo/>.
 | PUT    | `/api/todos/:id`      | partial `Todo`             | updated `Todo`    |
 | DELETE | `/api/todos/:id`      | —                          | `204`             |
 | POST   | `/api/todos/reorder`  | `{ ids: number[] }`        | `204`             |
+| GET    | `/api/tokens`         | —                          | `{ tokens }`      |
+| POST   | `/api/tokens`         | `{ name? }`                | token (shown once)|
+| DELETE | `/api/tokens/:id`     | —                          | `{ ok: true }`    |
 
 All endpoints scope results to the authenticated user. Cross-owner access
 returns 404 (never 500, never leaks existence).
+
+A signed-in user can mint a personal API token via `POST /api/tokens` and then
+send `Authorization: Bearer <token>`; that token acts as exactly its owner.
+Token management is session-only (bearer requests get 403).
 
 ## Roadmap
 
