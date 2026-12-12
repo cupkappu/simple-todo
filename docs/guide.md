@@ -41,6 +41,8 @@ The database is persisted in the `todo-data` named volume, mounted at
 | `DEV_USER`        | no       | `dev`            | Username used in single-user (no-proxy) dev mode.                                                 |
 | `DB_PATH`         | no       | `./data/todo.db` | SQLite file path. The parent directory is created if missing.                                     |
 | `LEGACY_OWNER`    | no       | —                | On first boot, assign any pre-migration rows (owner = `''`) to this user.                       |
+| `AGENT_TOKEN`     | no       | —                | Bearer token for agent/machine access; requests act as `AGENT_OWNER`.                            |
+| `AGENT_OWNER`     | no       | `cup`            | Owner assigned to bearer-token requests (falls back to `LEGACY_OWNER`).                          |
 | `PORT`            | no       | `3000`           | Override the listen port inside the container.                                                    |
 
 ## Reverse proxy (Authelia)

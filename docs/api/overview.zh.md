@@ -6,23 +6,59 @@ Base URL：`http://<host>:<port>`（容器内 `http://localhost:3000`）
 
 ## 认证
 
-所有 `/api/*` 端点都需要身份。身份从可信代理注入的 `Remote-User` 请求头读取：
+所有 `/api/*` 端点都需要身份，来源二选一：
 
-```
-Remote-User: <username>
-```
+1. **Bearer token**：`Authorization: Bearer <token>`。请求一旦带 `Authorization`
+   头就只按 token 判定：缺失或不匹配都返回 401。接受两类 token：
+   - `AGENT_TOKEN` — agent／机器访问，固定映射到 `AGENT_OWNER`（回退
+     `LEGACY_OWNER`、再回退 `cup`），永远不会以其他用户身份操作。
+   - **个人 token** — 用户经 `POST /api/tokens` 生成，正好映射到该用户，
+     所有查询都按其 owner 过滤。
+2. **可信代理请求头（人类用户）**：由 Authelia 等 SSO 代理注入的
+   `Remote-User`，行为不变：
+
+   ```
+   Remote-User: <username>
+   ```
 
 - 用户名规则：`/^[A-Za-z0-9_.\-@]{1,64}$/`
-- **行级隔离**：每个用户只能看到/操作自己 `owner` 的 todo
+- **行级隔离**：每个用户只能看到/操作自己 `owner` 的 todo；token 请求归属
+  token 的 owner
 - 环境变量：
   - `TRUST_PROXY_AUTH=1` — 生产必需，启用 header 信任；未设置时回退单用户模式
   - `DEV_USER` — 单用户模式下的用户名（默认 `dev`）
+  - `AGENT_TOKEN` — 设置后启用上述 agent bearer token
+  - `AGENT_OWNER` — agent token 请求的归属用户（默认取 `LEGACY_OWNER`，再回退 `cup`）
+
+### 个人 API token
+
+人类用户管理自己的 token；明文只在创建时返回一次，数据库仅存 SHA-256 哈希。
+管理操作只接受人类会话：bearer 请求（agent 或个人 token）返回
+`403 token_auth_not_allowed`，因此 token 不能再生 token。
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/tokens` | 列出调用者的 token（`id`、`name`、时间戳，不含明文） |
+| POST | `/api/tokens` | 创建 token（`{"name": "..."}` → 一次性返回 `token`） |
+| DELETE | `/api/tokens/:id` | 撤销调用者的某个 token |
+
+```bash
+# 以登录用户身份（代理注入 Remote-User，或 dev 模式）：
+curl -X POST http://localhost:3000/api/tokens \
+  -H 'Remote-User: alice' -H 'content-type: application/json' \
+  -d '{"name":"laptop"}'
+# {"id":1,"name":"laptop","token":"todo_...","created_at":"...","last_used_at":null}
+
+curl http://localhost:3000/api/todos -H 'Authorization: Bearer todo_...'
+```
 
 ### 认证错误
 
 | 场景 | HTTP | body |
 |---|---|---|
-| 缺少 `Remote-User`（且 `TRUST_PROXY_AUTH=1`） | 401 | `{"error":"unauthenticated"}` |
+| 缺少 `Remote-User`（且 `TRUST_PROXY_AUTH=1`，无合法 token） | 401 | `{"error":"unauthenticated"}` |
+| 带 `Authorization` 但 token 缺失/不匹配 | 401 | `{"error":"unauthenticated"}` |
+| 用 bearer token 调用 token 管理端点 | 403 | `{"error":"token_auth_not_allowed"}` |
 
 ## 数据模型
 

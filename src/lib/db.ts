@@ -63,6 +63,15 @@ export function getDb(): Database.Database {
       FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
     );
     CREATE INDEX IF NOT EXISTS idx_todo_tags_tag ON todo_tags(tag_id);
+    CREATE TABLE IF NOT EXISTS api_tokens (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      owner TEXT NOT NULL,
+      name TEXT NOT NULL DEFAULT '',
+      token_hash TEXT NOT NULL UNIQUE,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      last_used_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_api_tokens_owner ON api_tokens(owner);
   `);
   // Schema migration for old DBs that predate the owner column.
   const cols = db.prepare(`PRAGMA table_info(todos)`).all() as { name: string }[];
