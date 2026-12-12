@@ -82,6 +82,31 @@ function HomePageInner() {
     refresh();
   }, [refresh]);
 
+  // Multi-client live sync. Subscribes to server-sent change events and
+  // refetches the current filter on each. EventSource cannot set request
+  // headers: it works because the trusted reverse proxy injects Remote-User
+  // on this request like any other. If the stream is unavailable (e.g. no
+  // proxy in front), EventSource retries natively and the 30s polling
+  // fallback below keeps the list fresh even if events were missed.
+  useEffect(() => {
+    let es: EventSource | null = null;
+    try {
+      es = new EventSource('/api/todos/events');
+      es.addEventListener('todos_changed', () => {
+        void refresh();
+      });
+    } catch {
+      es = null;
+    }
+    const poll = setInterval(() => {
+      void refresh();
+    }, 30_000);
+    return () => {
+      clearInterval(poll);
+      es?.close();
+    };
+  }, [refresh]);
+
   const handleAdd = useCallback(
     async (input: { title: string; notes: string | null; emoji: string | null; tags: string[]; priority: Priority; due_date: string | null }) => {
       const before = await (await fetch('/api/todos', { cache: 'no-store' })).json() as { todos: Todo[] };
