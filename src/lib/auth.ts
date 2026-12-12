@@ -43,24 +43,24 @@ export function requireHumanUser(): string {
   return u;
 }
 
-function proxyUser(h: { get(name: string): string | null }): string | null {
+/**
+ * Proxy identity, trusted only when `TRUST_PROXY_AUTH=1`.
+ *
+ * Only the single `Remote-User` header is accepted. Header lookup is itself
+ * case-insensitive, which is what makes `Remote-User` and `remote-user` both
+ * match. Alternate names such as `X-Remote-User` must not be trusted: Caddy's
+ * forward_auth forwards client-supplied headers unchanged, so accepting them
+ * would let any user who passed the auth proxy impersonate another owner.
+ *
+ * Exported for auth regression tests.
+ */
+export function proxyUser(h: { get(name: string): string | null }): string | null {
   if (process.env.TRUST_PROXY_AUTH !== '1') {
     // Dev mode without a reverse proxy: single-user fallback.
     return process.env.DEV_USER || 'dev';
   }
-  const candidates = [
-    h.get('remote-user'),
-    h.get('Remote-User'),
-    h.get('REMOTE-USER'),
-    h.get('x-remote-user'),
-    h.get('X-Remote-User'),
-  ];
-  for (const c of candidates) {
-    if (c) {
-      const v = c.trim();
-      if (v && /^[A-Za-z0-9_.\-@]{1,64}$/.test(v)) return v;
-    }
-  }
+  const v = h.get('remote-user')?.trim();
+  if (v && /^[A-Za-z0-9_.\-@]{1,64}$/.test(v)) return v;
   return null;
 }
 

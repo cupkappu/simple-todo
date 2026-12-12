@@ -8,11 +8,11 @@ import { join } from 'node:path';
 const dbDir = mkdtempSync(join(tmpdir(), 'simple-todo-auth-'));
 process.env.DB_PATH = join(dbDir, 'test.db');
 
-import { agentOwner, agentUserFromAuthHeader } from '../src/lib/auth';
+import { agentOwner, agentUserFromAuthHeader, proxyUser } from '../src/lib/auth';
 import { createApiToken } from '../src/lib/tokens';
 import { getDb } from '../src/lib/db';
 
-const ENV_KEYS = ['AGENT_TOKEN', 'AGENT_OWNER', 'LEGACY_OWNER'] as const;
+const ENV_KEYS = ['AGENT_TOKEN', 'AGENT_OWNER', 'LEGACY_OWNER', 'TRUST_PROXY_AUTH', 'DEV_USER'] as const;
 const originalEnv = Object.fromEntries(
   ENV_KEYS.map((k) => [k, process.env[k]])
 ) as Record<(typeof ENV_KEYS)[number], string | undefined>;
@@ -28,6 +28,47 @@ afterEach(() => {
 after(() => {
   getDb().close();
   rmSync(dbDir, { recursive: true, force: true });
+});
+
+/** Mimics Next's case-insensitive `Headers#get` for the headers a test sets. */
+function headerBag(values: Record<string, string>): { get(name: string): string | null } {
+  return {
+    get(name: string) {
+      const wanted = name.toLowerCase();
+      for (const [key, value] of Object.entries(values)) {
+        if (key.toLowerCase() === wanted) return value;
+      }
+      return null;
+    },
+  };
+}
+
+test('a client-supplied X-Remote-User is never trusted', () => {
+  process.env.TRUST_PROXY_AUTH = '1';
+
+  assert.equal(proxyUser(headerBag({ 'X-Remote-User': 'cup' })), null);
+  assert.equal(proxyUser(headerBag({ 'x-remote-user': 'cup' })), null);
+  assert.equal(proxyUser(headerBag({ 'X-Remote-User': 'cup', 'X-Forwarded-User': 'cup' })), null);
+});
+
+test('Remote-User is still trusted (lookup is case-insensitive)', () => {
+  process.env.TRUST_PROXY_AUTH = '1';
+
+  assert.equal(proxyUser(headerBag({ 'Remote-User': 'alice' })), 'alice');
+  assert.equal(proxyUser(headerBag({ 'remote-user': ' bob ' })), 'bob');
+  assert.equal(proxyUser(headerBag({ 'REMOTE-USER': 'carol' })), 'carol');
+  assert.equal(proxyUser(headerBag({ 'Remote-User': 'not valid!' })), null);
+  assert.equal(proxyUser(headerBag({})), null);
+});
+
+test('without TRUST_PROXY_AUTH=1 keeps the single-user dev fallback', () => {
+  delete process.env.TRUST_PROXY_AUTH;
+  process.env.DEV_USER = 'dev-user';
+  assert.equal(proxyUser(headerBag({ 'X-Remote-User': 'cup' })), 'dev-user');
+  assert.equal(proxyUser(headerBag({ 'Remote-User': 'alice' })), 'dev-user');
+
+  delete process.env.DEV_USER;
+  assert.equal(proxyUser(headerBag({ 'Remote-User': 'alice' })), 'dev');
 });
 
 test('agent bearer token resolves to the fixed agent owner', () => {
