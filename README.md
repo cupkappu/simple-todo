@@ -19,7 +19,7 @@ PWA, and self-host behind your existing reverse-proxy SSO.
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-18-149eca?logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript)](https://www.typescriptlang.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ed?logo=docker)](docker-compose.yml)
 
 </div>
@@ -168,7 +168,16 @@ npm run lint
 
 ## License
 
-[MIT](LICENSE) — © 2026 cupkappu
+Source-available under [MITNC-1.0 (MIT + NO CLAUDE)](LICENSE) — © 2026 cupkappu.
+`MITNC-1.0` is not OSI Open Source or FSF Free Software: it grants MIT-style
+permissions to everyone except Anthropic, PBC and its affiliates as defined in
+Section 2 of [LICENSE](LICENSE). The canonical license text is from
+[the-shop/mitnc](https://github.com/the-shop/mitnc/blob/main/LICENSE).
+
+Third-party components remain under their original licenses: Fusion Pixel Font
+under SIL OFL 1.1 (`public/fonts/fusion-pixel-font-OFL.txt`), Dotto Emoji under
+CC BY-SA 4.0 (`public/emoji/dotto/LICENSE.md`), and npm dependencies as recorded
+in `package-lock.json`.
 
 ## Acknowledgments
 
