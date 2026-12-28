@@ -102,10 +102,11 @@ All error responses share this shape:
 
 | HTTP | Error code                                                                  | Meaning                                |
 | ---- | --------------------------------------------------------------------------- | -------------------------------------- |
-| 400  | `invalid_json` / `invalid_body` / `invalid_id` / `invalid_ids` / `title_required` | Bad request parameters            |
+| 400  | `invalid_json` / `invalid_body` / `empty_body` / `invalid_id` / `invalid_ids` / `title_required` / `invalid_title` / `invalid_notes` / `invalid_emoji` / `invalid_priority` / `invalid_due_date` / `invalid_completed` / `invalid_tags` / `unknown_field` / `immutable_field` | Bad request parameters            |
 | 401  | `unauthenticated`                                                           | Missing or invalid `Remote-User` / bearer token |
 | 403  | `token_auth_not_allowed`                                                    | Token management attempted with a bearer token |
 | 404  | `not_found`                                                                 | Resource does not exist or is not owned by the caller |
+| 415  | `unsupported_media_type`                                                    | Write request body is not `Content-Type: application/json` |
 | 500  | internal error message                                                      | Uncaught exception                     |
 
 > Cross-owner access returns **404** rather than 403 (no existence leak).
@@ -117,7 +118,8 @@ All error responses share this shape:
 | GET    | `/api/todos`          | List current user's todos + stats |
 | POST   | `/api/todos`          | Create a todo                |
 | GET    | `/api/todos/:id`      | Get a single todo            |
-| PUT    | `/api/todos/:id`      | Partial update               |
+| PATCH  | `/api/todos/:id`      | Partial update (strict validation) |
+| PUT    | `/api/todos/:id`      | Alias of PATCH               |
 | DELETE | `/api/todos/:id`      | Delete                       |
 | POST   | `/api/todos/reorder`  | Bulk update sort positions   |
 | GET    | `/api/tokens`         | List the caller's API tokens |
