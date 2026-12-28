@@ -114,7 +114,7 @@ export function updateTodo(
   if (patch.tags !== undefined) {
     setTodoTags(owner, id, patch.tags);
   }
-  if (fields.length > 0) {
+  if (fields.length > 0 || patch.tags !== undefined) {
     fields.push(`updated_at = datetime('now')`);
     values.push(id, owner);
     getDb()

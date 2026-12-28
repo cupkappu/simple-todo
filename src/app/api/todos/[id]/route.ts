@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getTodo, updateTodo, deleteTodo } from '@/lib/todos';
-import { parsePriority, parseDate, parseString, parseTagList } from '@/lib/validate';
+import { parseTodoPatch } from '@/lib/todoPatch';
 import { requireUser, errorResponse } from '@/lib/auth';
 
 export const runtime = 'nodejs';
@@ -21,34 +21,47 @@ export async function GET(_req: Request, ctx: { params: { id: string } }) {
   }
 }
 
-export async function PUT(req: Request, ctx: { params: { id: string } }) {
+function isJsonContentType(value: string | null): boolean {
+  if (!value) return false;
+  const mediaType = value.split(';', 1)[0].trim().toLowerCase();
+  return (
+    mediaType === 'application/json' ||
+    (mediaType.startsWith('application/') && mediaType.endsWith('+json'))
+  );
+}
+
+async function patchTodo(req: Request, ctx: { params: { id: string } }) {
   try {
     const owner = requireUser();
     const id = parseId(ctx.params.id);
     if (!id) return NextResponse.json({ error: 'invalid_id' }, { status: 400 });
+    if (!isJsonContentType(req.headers.get('content-type'))) {
+      return NextResponse.json({ error: 'unsupported_media_type' }, { status: 415 });
+    }
     let body: unknown;
     try {
       body = await req.json();
     } catch {
       return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
     }
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
+    const parsed = parseTodoPatch(body);
+    if (!parsed.ok) {
+      return NextResponse.json(parsed.error, { status: 400 });
     }
-    const b = body as Record<string, unknown>;
-    const updated = updateTodo(owner, id, {
-      ...(b.title !== undefined ? { title: parseString(b.title, 200) ?? '' } : {}),
-      ...(b.notes !== undefined ? { notes: parseString(b.notes, 5000) } : {}),
-      ...(b.emoji !== undefined ? { emoji: parseString(b.emoji, 100) } : {}),
-      ...(b.priority !== undefined ? { priority: parsePriority(b.priority) } : {}),
-      ...(b.due_date !== undefined ? { due_date: parseDate(b.due_date) } : {}),
-      ...(b.completed !== undefined ? { completed: Boolean(b.completed) } : {}),
-      ...(b.tags !== undefined ? { tags: parseTagList(b.tags).slice(0, 12) } : {}),
-    });
+    const updated = updateTodo(owner, id, parsed.patch);
     return NextResponse.json(updated);
   } catch (e) {
     return errorResponse(e);
   }
+}
+
+export async function PATCH(req: Request, ctx: { params: { id: string } }) {
+  return patchTodo(req, ctx);
+}
+
+/** PUT is kept as an alias of PATCH for existing clients. */
+export async function PUT(req: Request, ctx: { params: { id: string } }) {
+  return patchTodo(req, ctx);
 }
 
 export async function DELETE(_req: Request, ctx: { params: { id: string } }) {

@@ -130,15 +130,20 @@ at <https://cupkappu.github.io/simple-todo/>.
 | ------ | --------------------- | -------------------------- | ----------------- |
 | GET    | `/api/todos`          | —                          | `{ todos, stats }`|
 | POST   | `/api/todos`          | `{ title, notes?, ... }`   | `Todo`            |
-| PUT    | `/api/todos/:id`      | partial `Todo`             | updated `Todo`    |
-| DELETE | `/api/todos/:id`      | —                          | `204`             |
+| GET    | `/api/todos/:id`      | —                          | `Todo`            |
+| PATCH  | `/api/todos/:id`      | partial `Todo`             | updated `Todo`    |
+| PUT    | `/api/todos/:id`      | alias of PATCH             | updated `Todo`    |
+| DELETE | `/api/todos/:id`      | —                          | `{ ok: true }`    |
 | POST   | `/api/todos/reorder`  | `{ ids: number[] }`        | `204`             |
 | GET    | `/api/tokens`         | —                          | `{ tokens }`      |
 | POST   | `/api/tokens`         | `{ name? }`                | token (shown once)|
 | DELETE | `/api/tokens/:id`     | —                          | `{ ok: true }`    |
 
 All endpoints scope results to the authenticated user. Cross-owner access
-returns 404 (never 500, never leaks existence).
+returns 404 (never 500, never leaks existence). `PATCH /api/todos/:id` only
+changes fields present in the body (`title`, `notes`, `emoji`, `priority`,
+`due_date`, `completed`, `tags`); unknown or immutable fields are rejected with
+400. See the [API reference](docs/api/todos.md) for request/error examples.
 
 A signed-in user can mint a personal API token via `POST /api/tokens` and then
 send `Authorization: Bearer <token>`; that token acts as exactly its owner.

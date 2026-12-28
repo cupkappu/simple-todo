@@ -96,9 +96,10 @@ curl http://localhost:3000/api/todos -H 'Authorization: Bearer todo_...'
 
 | HTTP | error code | 说明 |
 |---|---|---|
-| 400 | `invalid_json` / `invalid_body` / `invalid_id` / `invalid_ids` / `title_required` | 请求参数问题 |
+| 400 | `invalid_json` / `invalid_body` / `empty_body` / `invalid_id` / `invalid_ids` / `title_required` / `invalid_title` / `invalid_notes` / `invalid_emoji` / `invalid_priority` / `invalid_due_date` / `invalid_completed` / `invalid_tags` / `unknown_field` / `immutable_field` | 请求参数问题 |
 | 401 | `unauthenticated` | 缺少/无效 `Remote-User` |
 | 404 | `not_found` | 资源不存在或非本用户所有 |
+| 415 | `unsupported_media_type` | 写请求的 `Content-Type` 不是 `application/json` |
 | 500 | 内部错误信息 | 未捕获异常 |
 
 > 越权访问其他用户的 todo 返回 **404** 而非 403（不泄露资源存在性）。
@@ -110,7 +111,8 @@ curl http://localhost:3000/api/todos -H 'Authorization: Bearer todo_...'
 | GET | `/api/todos` | 列出当前用户 todo + 统计 |
 | POST | `/api/todos` | 创建 todo |
 | GET | `/api/todos/:id` | 获取单个 todo |
-| PUT | `/api/todos/:id` | 部分更新 |
+| PATCH | `/api/todos/:id` | 部分更新（严格校验） |
+| PUT | `/api/todos/:id` | PATCH 别名 |
 | DELETE | `/api/todos/:id` | 删除 |
 | POST | `/api/todos/reorder` | 批量重设排序 |
 
